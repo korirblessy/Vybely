@@ -1,0 +1,341 @@
+:root {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f5eff8;
+  --muted: #b9afc2;
+  --line: #403648;
+  --page: #130f18;
+  --card: #211a29;
+}
+
+html[data-theme="dark"] body {
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(116, 72, 163, .16), transparent 34rem),
+    #130f18 !important;
+}
+
+html[data-theme="dark"] .landing-page {
+  color: var(--ink);
+  background: transparent;
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .profile-header,
+html[data-theme="dark"] .inbox-header,
+html[data-theme="dark"] .header {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .site-nav a,
+html[data-theme="dark"] .site-nav .nav-tab,
+html[data-theme="dark"] .site-nav .nav-login,
+html[data-theme="dark"] .header-links a,
+html[data-theme="dark"] .back-link,
+html[data-theme="dark"] .header a,
+html[data-theme="dark"] .header button {
+  color: #e8dfed;
+}
+
+html[data-theme="dark"] .site-nav .nav-tab,
+html[data-theme="dark"] .site-nav .nav-login {
+  border-color: #51445d;
+}
+
+html[data-theme="dark"] .hero-description,
+html[data-theme="dark"] .social-proof,
+html[data-theme="dark"] .thread-copy span,
+html[data-theme="dark"] .notification-copy span,
+html[data-theme="dark"] .conversation-heading span {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .social-proof strong,
+html[data-theme="dark"] .hero-kicker,
+html[data-theme="dark"] .profile-eyebrow,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .profile-section h2,
+html[data-theme="dark"] .facts-card h2,
+html[data-theme="dark"] .looking-card h2,
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] .conversation-empty h2,
+html[data-theme="dark"] .empty-notifications strong,
+html[data-theme="dark"] .confirmation-dialog h2,
+html[data-theme="dark"] .profile-title-row h1,
+html[data-theme="dark"] .drink-card strong,
+html[data-theme="dark"] .fact-row strong,
+html[data-theme="dark"] .profile-content,
+html[data-theme="dark"] .auth-panel,
+html[data-theme="dark"] .match-dialog {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .site-nav .nav-panel,
+html[data-theme="dark"] .nav-panel,
+html[data-theme="dark"] .auth-shell .auth-panel,
+html[data-theme="dark"] .match-dialog,
+html[data-theme="dark"] .profile-content,
+html[data-theme="dark"] .facts-card,
+html[data-theme="dark"] .looking-card,
+html[data-theme="dark"] .inbox-main .messages-layout,
+html[data-theme="dark"] .messages-layout,
+html[data-theme="dark"] .thread-list-panel,
+html[data-theme="dark"] .conversation-panel,
+html[data-theme="dark"] .confirmation-dialog,
+html[data-theme="dark"] .main .card,
+html[data-theme="dark"] .card {
+  border-color: var(--line);
+  background: #211a29;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .site-nav .nav-panel-header,
+html[data-theme="dark"] .conversation-heading,
+html[data-theme="dark"] .conversation-head,
+html[data-theme="dark"] .panel-heading,
+html[data-theme="dark"] .thread-item,
+html[data-theme="dark"] .message-thread,
+html[data-theme="dark"] .notification-item,
+html[data-theme="dark"] .match-person,
+html[data-theme="dark"] .demo-badge,
+html[data-theme="dark"] .confirmation-actions button,
+html[data-theme="dark"] .secondary,
+html[data-theme="dark"] .action-link.secondary {
+  border-color: var(--line);
+  color: var(--ink);
+  background: #211a29;
+}
+
+html[data-theme="dark"] .message-thread:hover,
+html[data-theme="dark"] .notification-item:hover,
+html[data-theme="dark"] .thread-item:hover,
+html[data-theme="dark"] .thread-item.is-selected,
+html[data-theme="dark"] .conversation-back:hover,
+html[data-theme="dark"] .action-link.secondary:hover {
+  background: #2b2334;
+}
+
+html[data-theme="dark"] .landing-footer {
+  background: #1b1522;
+}
+
+html[data-theme="dark"] .profile-section,
+html[data-theme="dark"] .fact-row,
+html[data-theme="dark"] .inbox-tabs,
+html[data-theme="dark"] .thread-list-panel,
+html[data-theme="dark"] .conversation-head,
+html[data-theme="dark"] .conversation-heading,
+html[data-theme="dark"] .nav-panel-header {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .site-nav .nav-panel-header h2,
+html[data-theme="dark"] .conversation-heading strong,
+html[data-theme="dark"] .conversation-person strong,
+html[data-theme="dark"] .thread-copy strong,
+html[data-theme="dark"] .notification-copy strong,
+html[data-theme="dark"] .notification-item,
+html[data-theme="dark"] .inbox-tab,
+html[data-theme="dark"] .profile-section p,
+html[data-theme="dark"] .looking-card p,
+html[data-theme="dark"] .profile-title-row .age,
+html[data-theme="dark"] .fact-row small,
+html[data-theme="dark"] .privacy-note,
+html[data-theme="dark"] .profile-footer,
+html[data-theme="dark"] .intro,
+html[data-theme="dark"] .help,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .form-message,
+html[data-theme="dark"] .confirmation-dialog p,
+html[data-theme="dark"] .conversation-empty,
+html[data-theme="dark"] .thread-empty,
+html[data-theme="dark"] .panel-empty,
+html[data-theme="dark"] .profile-intro {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .site-nav .nav-panel-header h2,
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] .conversation-empty h2,
+html[data-theme="dark"] .empty-notifications strong,
+html[data-theme="dark"] .confirmation-dialog h2,
+html[data-theme="dark"] .profile-section h2,
+html[data-theme="dark"] .facts-card h2,
+html[data-theme="dark"] .looking-card h2,
+html[data-theme="dark"] .profile-title-row h1,
+html[data-theme="dark"] .drink-card strong {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .main h1,
+html[data-theme="dark"] .thread-copy strong,
+html[data-theme="dark"] .notification-copy strong,
+html[data-theme="dark"] .inbox-tab,
+html[data-theme="dark"] .conversation-person strong,
+html[data-theme="dark"] .empty-notifications strong {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .drink-card,
+html[data-theme="dark"] .interest-chip,
+html[data-theme="dark"] .notification-icon,
+html[data-theme="dark"] .conversation-empty span {
+  border-color: var(--line);
+  color: #e8dff0;
+  background: #2b2334;
+}
+
+html[data-theme="dark"] .chat-bubble {
+  color: #e8dfed;
+  background: #30283a;
+}
+
+html[data-theme="dark"] .chat-bubble.from-me {
+  color: #fff;
+  background: #d95f49;
+}
+
+html[data-theme="dark"] .conversation-feed,
+html[data-theme="dark"] .profile-layout,
+html[data-theme="dark"] .profile-main {
+  background-color: transparent;
+}
+
+html[data-theme="dark"] .message-form input,
+html[data-theme="dark"] .auth-shell input,
+html[data-theme="dark"] .main input,
+html[data-theme="dark"] .main textarea {
+  border-color: #51445d;
+  color: var(--ink);
+  background: #18131e;
+}
+
+html[data-theme="dark"] .toggle-password,
+html[data-theme="dark"] .auth-close,
+html[data-theme="dark"] .match-close,
+html[data-theme="dark"] .block-button {
+  border-color: var(--line);
+  color: #d7cbdf;
+  background: #30283a;
+}
+
+html[data-theme="dark"] .panel-close,
+html[data-theme="dark"] .conversation-back,
+html[data-theme="dark"] .match-secondary {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .panel-close:hover,
+html[data-theme="dark"] .conversation-back:hover,
+html[data-theme="dark"] .match-close:hover {
+  color: var(--ink);
+  background: #3a3044;
+}
+
+html[data-theme="dark"] .drink-card small {
+  color: #ff9a82;
+}
+
+html[data-theme="dark"] .auth-shell .social-button {
+  border-color: var(--line);
+  color: var(--ink);
+  background: #2b2334;
+}
+
+html[data-theme="dark"] .message.error {
+  border-color: #713e43;
+  color: #ffc2ba;
+  background: #40272e;
+}
+
+html[data-theme="dark"] .message.success {
+  border-color: #315a48;
+  color: #b7edcf;
+  background: #20352c;
+}
+
+html[data-theme="dark"] .form-message.warning {
+  color: #ffd27c;
+}
+
+html[data-theme="dark"] .message-form input::placeholder,
+html[data-theme="dark"] .auth-shell input::placeholder,
+html[data-theme="dark"] .main input::placeholder,
+html[data-theme="dark"] .main textarea::placeholder {
+  color: #95899f;
+}
+
+html[data-theme="dark"] .empty-notifications {
+  border-color: var(--line);
+  background: rgba(33, 26, 41, .7);
+}
+
+html[data-theme="dark"] .profile-footer,
+html[data-theme="dark"] .landing-footer {
+  color: #aa9fb3;
+}
+
+.theme-toggle {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #6a5a77;
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: #f5eff8;
+  background: #211a29;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover { border-color: #f06b4d; }
+.theme-toggle-icon { font-size: 16px; }
+
+html[data-theme="light"] .theme-toggle {
+  border-color: #ded9ce;
+  color: #252319;
+  background: #fff;
+}
+
+html[data-theme="light"] body {
+  color: #252319;
+  background: #fbf8f2;
+}
+
+html[data-theme="light"] .swipe-app {
+  color: #252319;
+  background: #f5f1f8;
+}
+
+html[data-theme="dark"] .swipe-app {
+  background: #130f18;
+}
+
+html[data-theme="light"] .deck-empty {
+  color: #252319;
+  background: rgba(250, 247, 252, .96);
+}
+
+html[data-theme="light"] .deck-empty p { color: #625e68; }
+
+html[data-theme="light"] .deck-empty a { color: #6941c6; }
+
+.header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .theme-toggle { min-height: 36px; padding: 7px 9px; }
+  .theme-toggle-label { display: none; }
+  .site-nav .theme-toggle { width: 34px; min-width: 34px; padding: 5px; }
+}

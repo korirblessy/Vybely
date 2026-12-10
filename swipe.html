@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#130f18">
+  <title>Vybely — Swipe</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --accent: #f06b4d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow: hidden;
+      color: #fff;
+      background: #17121b;
+    }
+
+    button, a { font: inherit; }
+
+    .swipe-app {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 520px;
+      overflow: hidden;
+      background: #17121b;
+      isolation: isolate;
+    }
+
+    @supports (height: 100dvh) {
+      .swipe-app { height: 100dvh; }
+    }
+
+    .swipe-stage {
+      position: absolute;
+      inset: 0;
+      touch-action: pan-y;
+    }
+
+    .deck-empty {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 28px;
+      color: #fff;
+      text-align: center;
+      background: rgba(15, 12, 18, .88);
+    }
+
+    .deck-empty[hidden] { display: none; }
+    .deck-empty h1 { margin: 0 0 9px; font-size: 28px; letter-spacing: -.8px; }
+    .deck-empty p { max-width: 290px; margin: 0; color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.6; }
+    .deck-empty a { margin-top: 20px; color: #ff9a82; font-size: 13px; font-weight: 800; text-decoration: none; }
+
+    .profile-card {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.985);
+      transition: opacity .25s, transform .35s;
+    }
+
+    .profile-card.is-active {
+      z-index: 1;
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .profile-card.is-leaving-like { transform: translateX(110%) rotate(9deg); opacity: 0; }
+    .profile-card.is-leaving-pass { transform: translateX(-110%) rotate(-9deg); opacity: 0; }
+
+    .profile-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 36%;
+    }
+
+    .profile-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(14, 11, 17, .50), transparent 25%),
+        linear-gradient(0deg, rgba(14, 11, 17, .94), rgba(14, 11, 17, .4) 31%, transparent 64%);
+      pointer-events: none;
+    }
+
+    .swipe-header {
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(17px, env(safe-area-inset-top)) clamp(18px, 4vw, 46px) 14px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 750;
+      text-shadow: 0 1px 8px rgba(0,0,0,.35);
+    }
+
+    .brand-link img {
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .match-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(25, 20, 29, .38);
+      backdrop-filter: blur(12px);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .match-counter svg { width: 17px; height: 17px; color: #ff8296; }
+
+    .distance-badge {
+      position: absolute;
+      z-index: 2;
+      top: clamp(92px, 15vh, 142px);
+      left: clamp(22px, 7vw, 82px);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(25, 20, 29, .42);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .distance-badge svg { width: 15px; height: 15px; }
+
+    .profile-details {
+      position: absolute;
+      z-index: 2;
+      right: clamp(22px, 7vw, 82px);
+      bottom: clamp(134px, 19vh, 175px);
+      left: clamp(22px, 7vw, 82px);
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .online-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 12px;
+      color: rgba(255,255,255,.82);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+
+    .online-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #71dfa2;
+      box-shadow: 0 0 12px rgba(113,223,162,.7);
+    }
+
+    .profile-details h1 {
+      margin: 0;
+      font-size: clamp(42px, 7vw, 66px);
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    .profile-age {
+      color: rgba(255,255,255,.8);
+      font-size: .55em;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .profile-bio {
+      margin: 10px 0 18px;
+      color: rgba(255,255,255,.83);
+      font-size: clamp(14px, 2vw, 17px);
+    }
+
+    .drink-card {
+      width: fit-content;
+      max-width: min(100%, 520px);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 16px;
+      padding: 12px 17px;
+      background: rgba(255,255,255,.12);
+      backdrop-filter: blur(16px);
+    }
+
+    .drink-emoji { font-size: 29px; }
+    .drink-copy small {
+      display: block;
+      margin-bottom: 4px;
+      color: rgba(255,255,255,.68);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+    }
+
+    .drink-copy strong {
+      display: block;
+      color: #fff;
+      font-size: clamp(15px, 2.4vw, 19px);
+    }
+
+    .profile-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 4px 0;
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+      text-underline-offset: 4px;
+    }
+
+    .profile-link:hover { color: #ffc0ad; text-decoration: underline; }
+    .profile-link svg { width: 15px; height: 15px; }
+
+    .swipe-stamp {
+      position: absolute;
+      z-index: 3;
+      top: 25%;
+      padding: 10px 15px;
+      border: 4px solid currentColor;
+      border-radius: 9px;
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      opacity: 0;
+      pointer-events: none;
+      text-transform: uppercase;
+      transition: opacity .15s;
+    }
+
+    .swipe-stamp.like-stamp { right: 12%; color: #72e0a4; transform: rotate(12deg); }
+    .swipe-stamp.pass-stamp { left: 12%; color: #ff8277; transform: rotate(-12deg); }
+    .swipe-stamp.is-visible { opacity: 1; }
+
+    .swipe-actions {
+      position: absolute;
+      z-index: 4;
+      right: 0;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .swipe-action {
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 9px 28px rgba(0,0,0,.28);
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s;
+    }
+
+    .swipe-action:hover { transform: scale(1.09); box-shadow: 0 12px 34px rgba(0,0,0,.34); }
+    .swipe-action:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    .swipe-action svg { width: 29px; height: 29px; }
+    .swipe-action.pass { color: #ec6559; }
+    .swipe-action.like {
+      width: 76px;
+      height: 76px;
+      color: #32a979;
+    }
+    .swipe-action.like svg { width: 34px; height: 34px; }
+
+    .swipe-hint {
+      position: absolute;
+      z-index: 2;
+      right: 20px;
+      bottom: 56px;
+      left: 20px;
+      color: rgba(255,255,255,.58);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .swipe-toast {
+      position: fixed;
+      z-index: 6;
+      right: 20px;
+      bottom: 120px;
+      left: 20px;
+      width: fit-content;
+      max-width: calc(100vw - 40px);
+      margin: auto;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: #fff;
+      background: rgba(28, 22, 32, .9);
+      box-shadow: 0 8px 28px rgba(0,0,0,.24);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .swipe-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    .match-screen {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 32px 22px;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(147, 42, 155, .58), transparent 54%),
+        linear-gradient(145deg, rgba(29, 13, 45, .97), rgba(10, 11, 24, .98));
+      text-align: center;
+    }
+
+    .match-screen.is-open { display: flex; animation: appear .28s ease-out; }
+
+    @keyframes appear {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .match-content { width: min(440px, 100%); }
+
+    .match-brand {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 23px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 17px;
+      object-fit: cover;
+    }
+
+    .match-kicker {
+      margin: 0 0 10px;
+      color: #f6a2e8;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .match-content h2 {
+      margin: 0;
+      font-size: clamp(48px, 10vw, 76px);
+      line-height: .96;
+      letter-spacing: -3px;
+      background: linear-gradient(90deg, #ff74b9, #ffb264);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .match-photo {
+      width: 130px;
+      height: 130px;
+      margin: 24px auto 15px;
+      border: 4px solid rgba(255,255,255,.8);
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 0 40px rgba(218, 87, 206, .38);
+    }
+
+    .match-copy {
+      margin: 0 0 7px;
+      color: rgba(255,255,255,.9);
+      font-size: 18px;
+      font-weight: 750;
+    }
+
+    .match-drink {
+      margin: 0 0 26px;
+      color: rgba(255,255,255,.68);
+      font-size: 14px;
+    }
+
+    .match-controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-controls button,
+    .match-controls a {
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .match-controls button:hover,
+    .match-controls a:hover { background: #d9583b; }
+
+    .match-controls .secondary-action {
+      border: 1px solid rgba(255,255,255,.3);
+      background: transparent;
+    }
+
+    .match-controls .secondary-action:hover { background: rgba(255,255,255,.1); }
+
+    @media (max-width: 600px) {
+      .brand-link img { width: 46px; height: 46px; }
+      .brand-link span { display: none; }
+      .distance-badge { top: 88px; }
+      .profile-details { bottom: 155px; }
+      .swipe-actions { gap: 18px; }
+      .swipe-action { width: 58px; height: 58px; }
+      .swipe-action.like { width: 68px; height: 68px; }
+      .swipe-hint { bottom: 41px; }
+    }
+
+    @media (max-height: 620px) {
+      .profile-details { bottom: 125px; }
+      .swipe-actions { bottom: 15px; }
+      .swipe-hint { display: none; }
+      .distance-badge { top: 78px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <main class="swipe-app">
+    <header class="swipe-header">
+      <a class="brand-link" href="hme.html">
+        <img src="vybely-logo.jpeg" alt="Vybely">
+        <span>Back to Vybely</span>
+      </a>
+      <div class="match-counter" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11Z"/></svg>
+        <span><span id="match-count">0</span> matches</span>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+        <span class="theme-toggle-label" data-theme-label></span>
+      </button>
+    </header>
+
+    <section class="swipe-stage" aria-label="Swipe through people nearby">
+      <div id="profile-cards"></div>
+      <div class="swipe-actions" aria-label="Like or pass">
+        <button class="swipe-action pass" type="button" data-swipe="pass" aria-label="Pass on this person">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <button class="swipe-action like" type="button" data-swipe="like" aria-label="Like this person">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+        </button>
+      </div>
+      <p class="swipe-hint">Swipe right to like · Swipe left to pass</p>
+      <div class="deck-empty" id="deck-empty" hidden>
+        <h1 id="empty-title">No profiles right now</h1>
+        <p id="empty-description">New profiles will appear here as members join.</p>
+        <a href="hme.html">Back to Vybely</a>
+      </div>
+    </section>
+
+    <div class="swipe-toast" role="status" aria-live="polite"></div>
+    <section class="match-screen" id="match-screen" role="dialog" aria-modal="true" aria-labelledby="match-title" aria-hidden="true">
+      <div class="match-content">
+        <img class="match-brand" src="vybely-logo.jpeg" alt="Vybely">
+        <p class="match-kicker">The feeling is mutual</p>
+        <h2 id="match-title">It’s a match!</h2>
+        <img class="match-photo" id="match-photo" src="" alt="">
+        <p class="match-copy" id="match-copy"></p>
+        <p class="match-drink" id="match-drink"></p>
+        <div class="match-controls">
+          <a id="message-match" href="inbox.html" hidden>Say hello</a>
+          <button type="button" data-close-match>Keep swiping</button>
+          <a class="secondary-action" href="hme.html">Back to Vybely</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="backend.js"></script>
+  <script>
+    const backend = window.VybelyBackend;
+    const cardContainer = document.getElementById("profile-cards");
+    const matchScreen = document.getElementById("match-screen");
+    const toast = document.querySelector(".swipe-toast");
+    const deckEmpty = document.getElementById("deck-empty");
+    let profiles = [];
+    let activeIndex = 0;
+    let isAnimating = false;
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3000);
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function createCard(profile, index) {
+      const card = element("article", `profile-card${index === 0 ? " is-active" : ""}`);
+      card.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+      const image = element("img", "profile-photo");
+      image.src = profile.photo_url;
+      image.alt = `${profile.display_name}, ${profile.age}`;
+      card.append(image);
+
+      const location = element("span", "distance-badge", profile.city || "Location not shared");
+      card.append(location);
+      card.append(element("span", "swipe-stamp like-stamp", "LIKE"));
+      card.append(element("span", "swipe-stamp pass-stamp", "NOPE"));
+
+      const details = element("div", "profile-details");
+      details.append(element("p", "online-status", `${profile.sharedInterests.length} shared interest${profile.sharedInterests.length === 1 ? "" : "s"}${profile.sharedDrink ? " · same drink vibe" : ""}`));
+      const heading = element("h1", "", `${profile.display_name} `);
+      heading.append(element("span", "profile-age", String(profile.age)));
+      details.append(heading);
+      details.append(element("p", "profile-bio", profile.bio));
+
+      const drinkCard = element("div", "drink-card");
+      drinkCard.append(element("span", "drink-emoji", "🥂"));
+      const drinkCopy = element("span", "drink-copy");
+      drinkCopy.append(element("small", "", "SIPPING ON"), element("strong", "", profile.drink));
+      drinkCard.append(drinkCopy);
+      details.append(drinkCard);
+
+      const profileLink = element("a", "profile-link", "View full profile");
+      profileLink.href = `profile.html?user=${encodeURIComponent(profile.id)}`;
+      details.append(profileLink);
+      card.append(details);
+      return card;
+    }
+
+    function renderDeck() {
+      cardContainer.replaceChildren(...profiles.map(createCard));
+      const isEmpty = profiles.length === 0;
+      deckEmpty.hidden = !isEmpty;
+      document.querySelectorAll("[data-swipe]").forEach(button => { button.disabled = isEmpty; });
+      if (isEmpty) {
+        document.getElementById("empty-title").textContent = "No new profiles right now";
+        document.getElementById("empty-description").textContent = "You’re all caught up. New adult members will appear here as they join.";
+      }
+    }
+
+    function showMatch(profile) {
+      const count = document.getElementById("match-count");
+      count.textContent = String(Number(count.textContent) + 1);
+      document.getElementById("match-photo").src = profile.photo_url;
+      document.getElementById("match-photo").alt = profile.display_name;
+      document.getElementById("match-copy").textContent = `You and ${profile.display_name}, ${profile.age}, liked each other.`;
+      document.getElementById("match-drink").textContent = `Both here for ${profile.drink}.`;
+      const messageLink = document.getElementById("message-match");
+      messageLink.href = `inbox.html?person=${encodeURIComponent(profile.id)}#messages`;
+      messageLink.hidden = false;
+      matchScreen.classList.add("is-open");
+      matchScreen.setAttribute("aria-hidden", "false");
+    }
+
+    function closeMatch() {
+      matchScreen.classList.remove("is-open");
+      matchScreen.setAttribute("aria-hidden", "true");
+      document.querySelector("[data-swipe='like']").focus();
+    }
+
+    async function swipe(action) {
+      if (isAnimating || matchScreen.classList.contains("is-open")) return;
+      const card = cardContainer.children[activeIndex];
+      const profile = profiles[activeIndex];
+      if (!card) return;
+      isAnimating = true;
+      document.querySelectorAll("[data-swipe]").forEach(button => { button.disabled = true; });
+      try {
+        const isMatch = await backend.submitSwipe(profile.id, action);
+        const stamp = card.querySelector(action === "like" ? ".like-stamp" : ".pass-stamp");
+        stamp.classList.add("is-visible");
+        card.classList.add(action === "like" ? "is-leaving-like" : "is-leaving-pass");
+        window.setTimeout(() => {
+          profiles = profiles.slice(1);
+          activeIndex = 0;
+          renderDeck();
+          if (isMatch) showMatch(profile);
+          else if (action === "like") showToast("Like sent. We’ll let you know if it becomes a match.");
+          isAnimating = false;
+        }, 320);
+      } catch (error) {
+        showToast(error.message || "Your swipe couldn’t be saved. Try again.");
+        isAnimating = false;
+        document.querySelectorAll("[data-swipe]").forEach(button => { button.disabled = false; });
+      }
+    }
+
+    document.querySelectorAll("[data-swipe]").forEach(button => {
+      button.addEventListener("click", () => swipe(button.dataset.swipe));
+    });
+
+    document.querySelector("[data-close-match]").addEventListener("click", closeMatch);
+    document.addEventListener("keydown", event => {
+      if (matchScreen.classList.contains("is-open")) {
+        if (event.key === "Escape") closeMatch();
+        return;
+      }
+      if (event.key === "ArrowRight") swipe("like");
+      if (event.key === "ArrowLeft") swipe("pass");
+    });
+
+    let pointerStart = null;
+    const stage = document.querySelector(".swipe-stage");
+    stage.addEventListener("pointerdown", event => {
+      if (event.target.closest("button, a")) return;
+      pointerStart = { x: event.clientX, y: event.clientY };
+    });
+    stage.addEventListener("pointerup", event => {
+      if (!pointerStart) return;
+      const deltaX = event.clientX - pointerStart.x;
+      const deltaY = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.abs(deltaX) > 75 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        swipe(deltaX > 0 ? "like" : "pass");
+      }
+    });
+    stage.addEventListener("pointercancel", () => { pointerStart = null; });
+
+    async function loadDeck() {
+      document.getElementById("empty-title").textContent = "Loading discovery…";
+      document.getElementById("empty-description").textContent = "Finding members whose vibe may fit yours.";
+      deckEmpty.hidden = false;
+      const user = await backend.getUser();
+      if (!user) {
+        window.location.replace("hme.html#auth-shell");
+        return;
+      }
+      const ownProfile = await backend.getProfile(user.id);
+      if (!ownProfile?.is_active) {
+        window.location.replace("my-profile.html");
+        return;
+      }
+      const [discovered, matches] = await Promise.all([
+        backend.getDiscoveryProfiles(),
+        backend.getMatches()
+      ]);
+      document.getElementById("match-count").textContent = String(matches.length);
+      profiles = discovered;
+      renderDeck();
+    }
+
+    loadDeck().catch(error => {
+      document.getElementById("empty-title").textContent = "Couldn’t load discovery";
+      document.getElementById("empty-description").textContent = error.message || "Please try again in a moment.";
+      deckEmpty.hidden = false;
+      document.querySelectorAll("[data-swipe]").forEach(button => { button.disabled = true; });
+    });
+  </script>
+</body>
+</html>

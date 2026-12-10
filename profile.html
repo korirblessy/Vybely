@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#130f18">
+  <title>Vybely — Profile</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #252319;
+      background: #fbf8f2;
+      --accent: #ed6b4d;
+      --muted: #777267;
+      --line: #e9e3d8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #fbf8f2; }
+    button, a { font: inherit; }
+
+    .profile-header {
+      width: min(1120px, calc(100% - 48px));
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(37, 35, 25, .08);
+    }
+
+    .profile-logo img {
+      width: 58px;
+      height: 58px;
+      display: block;
+      border-radius: 11px;
+      object-fit: cover;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #555146;
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--accent); }
+    .back-link svg { width: 17px; height: 17px; }
+
+    .profile-main {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 27px 0 64px;
+    }
+
+    .profile-gallery {
+      height: min(62vh, 570px);
+      min-height: 340px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(210px, .7fr);
+      gap: 12px;
+      overflow: hidden;
+      border-radius: 22px;
+    }
+
+    .profile-gallery.single-photo { grid-template-columns: 1fr; }
+    .profile-gallery.single-photo .gallery-main { grid-column: 1 / -1; }
+    .profile-gallery.single-photo .gallery-thumbnails { display: none; }
+
+    .gallery-main,
+    .gallery-thumbnails button {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 18px;
+      padding: 0;
+      background: #e8dfd3;
+    }
+
+    .gallery-main img,
+    .gallery-thumbnails img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .gallery-main img { object-position: center 36%; }
+
+    .photo-count {
+      position: absolute;
+      right: 15px;
+      bottom: 15px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(25,20,29,.45);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .gallery-thumbnails {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .gallery-thumbnails button {
+      cursor: pointer;
+      outline: 0 solid transparent;
+      transition: outline .15s, filter .15s;
+    }
+
+    .gallery-thumbnails button:hover { filter: brightness(.92); }
+
+    .gallery-thumbnails button.is-selected {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      align-items: start;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .profile-content,
+    .facts-card,
+    .drink-card,
+    .looking-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .profile-content { padding: clamp(22px, 4vw, 36px); }
+
+    .profile-eyebrow {
+      margin: 0 0 12px;
+      color: #a64a34;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+
+    .profile-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .profile-title-row h1 {
+      margin: 0;
+      font-size: clamp(36px, 5vw, 54px);
+      letter-spacing: -2px;
+      line-height: 1.05;
+    }
+
+    .profile-title-row .age {
+      color: #777267;
+      font-size: 25px;
+      font-weight: 500;
+    }
+
+    .profile-intro {
+      margin: 12px 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .profile-section { padding-top: 23px; margin-top: 23px; border-top: 1px solid #f0ece4; }
+    .profile-section h2 {
+      margin: 0 0 12px;
+      color: #29261e;
+      font-size: 18px;
+      letter-spacing: -.4px;
+    }
+
+    .profile-section p {
+      margin: 0;
+      color: #625e54;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .interest-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .interest-chip {
+      border: 1px solid #eee6d9;
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #514d43;
+      background: #fffaf3;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .drink-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-color: #f2e3d8;
+      padding: 16px;
+      background: #fff9f4;
+    }
+
+    .drink-icon {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #fff0e9;
+      font-size: 24px;
+    }
+
+    .drink-card small {
+      display: block;
+      margin-bottom: 4px;
+      color: #a64a34;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .drink-card strong { color: #29261e; font-size: 15px; }
+
+    .profile-sidebar { display: grid; gap: 14px; }
+    .facts-card, .looking-card { padding: 21px; }
+    .facts-card h2, .looking-card h2 {
+      margin: 0 0 14px;
+      color: #29261e;
+      font-size: 17px;
+      letter-spacing: -.3px;
+    }
+
+    .fact-row {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid #f2eee7;
+    }
+
+    .fact-icon {
+      color: var(--accent);
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .fact-row small {
+      display: block;
+      margin-bottom: 3px;
+      color: #888377;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .fact-row strong {
+      display: block;
+      color: #413d34;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .privacy-note {
+      margin: 13px 0 0;
+      color: #8a867c;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .looking-card p {
+      margin: 0;
+      color: #625e54;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .profile-actions {
+      display: grid;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .action-link {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background .15s, transform .15s;
+    }
+
+    .action-link:hover { background: #d9583b; transform: translateY(-1px); }
+    .action-link.secondary { border: 1px solid var(--line); color: #514d43; background: #fff; }
+    .action-link.secondary:hover { background: #fffaf3; }
+
+    .profile-footer {
+      margin-top: 24px;
+      color: #908b80;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .profile-gallery { height: min(60vh, 500px); grid-template-columns: minmax(0, 1.25fr) minmax(145px, .75fr); }
+      .profile-layout { grid-template-columns: 1fr; }
+      .profile-sidebar { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+
+    @media (max-width: 540px) {
+      .profile-header { width: calc(100% - 32px); height: 72px; }
+      .profile-logo img { width: 50px; height: 50px; }
+      .back-link { font-size: 12px; }
+      .profile-main { width: calc(100% - 32px); padding-top: 16px; }
+      .profile-gallery { height: min(58vh, 430px); min-height: 280px; grid-template-columns: 1fr 82px; gap: 7px; border-radius: 15px; }
+      .gallery-main, .gallery-thumbnails button { border-radius: 12px; }
+      .gallery-thumbnails { gap: 7px; }
+      .profile-layout { gap: 14px; margin-top: 14px; }
+      .profile-content { padding: 22px 18px; }
+      .profile-sidebar { grid-template-columns: 1fr; gap: 12px; }
+      .facts-card, .looking-card { padding: 18px; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <header class="profile-header">
+    <a class="profile-logo" href="hme.html" aria-label="Vybely home">
+      <img src="vybely-logo.jpeg" alt="Vybely">
+    </a>
+    <a class="back-link" href="swipe.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      Back to swiping
+    </a>
+    <button class="theme-toggle" type="button" data-theme-toggle>
+      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+      <span class="theme-toggle-label" data-theme-label></span>
+    </button>
+  </header>
+
+  <main class="profile-main">
+    <section class="profile-gallery" id="profile-gallery" aria-label="Profile photos">
+      <div class="gallery-main">
+        <img id="main-photo" src="" alt="">
+        <span class="photo-count" id="photo-count" aria-live="polite">1 / 3</span>
+      </div>
+      <div class="gallery-thumbnails" aria-label="More photos">
+        <button type="button" data-photo-index="1" aria-label="View photo 2"></button>
+        <button type="button" data-photo-index="2" aria-label="View photo 3"></button>
+      </div>
+    </section>
+
+    <div class="profile-layout">
+      <article class="profile-content">
+        <p class="profile-eyebrow">Vybely profile</p>
+        <div class="profile-title-row">
+          <h1 id="profile-name">Talia</h1>
+          <span class="age" id="profile-age">27</span>
+        </div>
+        <p class="profile-intro" id="profile-intro"></p>
+
+        <section class="profile-section">
+          <h2>About</h2>
+          <p id="profile-about"></p>
+        </section>
+
+        <section class="profile-section">
+          <h2>Interests</h2>
+          <div class="interest-list" id="interest-list"></div>
+        </section>
+
+        <section class="profile-section">
+          <h2>What I’m drinking</h2>
+          <div class="drink-card">
+            <span class="drink-icon" id="drink-icon" aria-hidden="true"></span>
+            <span><small>Tonight’s pick</small><strong id="profile-drink"></strong></span>
+          </div>
+        </section>
+      </article>
+
+      <aside class="profile-sidebar">
+        <section class="facts-card">
+          <h2>A little more about me</h2>
+          <div class="fact-row">
+            <span class="fact-icon" aria-hidden="true">📍</span>
+            <div><small>Based in</small><strong id="profile-location"></strong></div>
+          </div>
+          <div class="fact-row">
+            <span class="fact-icon" aria-hidden="true">↗</span>
+            <div><small>Distance from you</small><strong id="profile-distance"></strong></div>
+          </div>
+          <div class="fact-row">
+            <span class="fact-icon" aria-hidden="true">♧</span>
+            <div><small>Pronouns</small><strong id="profile-pronouns"></strong></div>
+          </div>
+          <div class="fact-row">
+            <span class="fact-icon" aria-hidden="true">◎</span>
+            <div><small>Work</small><strong id="profile-work"></strong></div>
+          </div>
+          <div class="fact-row">
+            <span class="fact-icon" aria-hidden="true">文</span>
+            <div><small>Languages</small><strong id="profile-languages"></strong></div>
+          </div>
+          <p class="privacy-note">Location is approximate. Exact address is never shown.</p>
+        </section>
+
+        <section class="looking-card">
+          <h2>Hoping to find</h2>
+          <p id="profile-looking-for"></p>
+          <div class="profile-actions">
+            <a class="action-link" href="swipe.html">Back to the swipe deck</a>
+            <a class="action-link secondary" href="hme.html">Home</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <footer class="profile-footer">Demo profile · Details and location are sample data.</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="backend.js"></script>
+  <script>
+    const profiles = {
+      talia: {
+        name: "Talia",
+        age: "27",
+        pronouns: "She / her",
+        neighborhood: "Kilimani, Nairobi",
+        distance: "0.8 mi away",
+        work: "Product designer",
+        languages: "English, Swahili",
+        drink: "Passionfruit margarita",
+        drinkIcon: "🍹",
+        intro: "0.8 mi away · Kilimani · Around tonight",
+        about: "Patio weather and good conversation are my kind of plan. I’m always looking for a new favorite spot and people who can laugh at a bad pun.",
+        interests: ["Live music", "Patio brunch", "Photography", "Salsa dancing", "Trying new spots"],
+        lookingFor: "New people to share a relaxed drink, good conversation, and the occasional spontaneous plan.",
+        photos: [
+          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1400&q=90",
+          "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      marcus: {
+        name: "Marcus",
+        age: "30",
+        pronouns: "He / him",
+        neighborhood: "Westlands, Nairobi",
+        distance: "1.6 mi away",
+        work: "Software engineer",
+        languages: "English, Swahili",
+        drink: "Espresso martini",
+        drinkIcon: "🍸",
+        intro: "1.6 mi away · Westlands · Around tonight",
+        about: "Always up for a new neighborhood spot. I’m equally happy finding a tiny live-music bar or tracking down the best late-night bite.",
+        interests: ["Live jazz", "Coffee", "Street food", "Weekend hikes", "Board games"],
+        lookingFor: "Good company for trying new bars, trading playlists, and seeing where the evening goes.",
+        photos: [
+          "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1400&q=90",
+          "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85"
+        ]
+      },
+      jordan: {
+        name: "Jordan",
+        age: "26",
+        pronouns: "They / them",
+        neighborhood: "Lavington, Nairobi",
+        distance: "2.3 mi away",
+        work: "Illustrator",
+        languages: "English, Swahili",
+        drink: "Zero-proof citrus spritz",
+        drinkIcon: "🍊",
+        intro: "2.3 mi away · Lavington · Around tonight",
+        about: "Here for the vibe, not the alcohol. I love a good mocktail menu, a little live music, and conversations that turn into new friendships.",
+        interests: ["Art markets", "Mocktail recipes", "Yoga", "Rooftop sunsets", "Indie films"],
+        lookingFor: "Friendly, low-pressure hangouts with people who are happy to make room for a zero-proof option.",
+        photos: [
+          "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1400&q=90",
+          "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1529139574466-a303027c1d8?auto=format&fit=crop&w=900&q=85"
+        ]
+      }
+    };
+
+    const mainPhoto = document.getElementById("main-photo");
+    const photoCount = document.getElementById("photo-count");
+    const thumbnailButtons = [...document.querySelectorAll("[data-photo-index]")];
+    const interests = document.getElementById("interest-list");
+
+    function renderProfile(profile) {
+      document.getElementById("profile-gallery").classList.toggle("single-photo", profile.photos.length < 2);
+      document.title = `Vybely — ${profile.name}'s profile`;
+      document.getElementById("profile-name").textContent = profile.name;
+      document.getElementById("profile-age").textContent = profile.age;
+      document.getElementById("profile-intro").textContent = profile.intro;
+      document.getElementById("profile-about").textContent = profile.about;
+      document.getElementById("profile-location").textContent = profile.neighborhood;
+      document.getElementById("profile-distance").textContent = profile.distance;
+      document.getElementById("profile-pronouns").textContent = profile.pronouns;
+      document.getElementById("profile-work").textContent = profile.work;
+      document.getElementById("profile-languages").textContent = profile.languages;
+      document.getElementById("profile-looking-for").textContent = profile.lookingFor;
+      document.getElementById("profile-drink").textContent = profile.drink;
+      document.getElementById("drink-icon").textContent = profile.drinkIcon;
+      interests.replaceChildren();
+
+      profile.interests.forEach(interest => {
+        const chip = document.createElement("span");
+        chip.className = "interest-chip";
+        chip.textContent = interest;
+        interests.append(chip);
+      });
+
+      function selectPhoto(index) {
+        mainPhoto.src = profile.photos[index];
+        mainPhoto.alt = `${profile.name}, photo ${index + 1}`;
+        photoCount.textContent = `${index + 1} / ${profile.photos.length}`;
+        thumbnailButtons.forEach((button, thumbnailIndex) => {
+          button.classList.toggle("is-selected", thumbnailIndex + 1 === index);
+        });
+      }
+
+      thumbnailButtons.forEach((button, thumbnailIndex) => {
+        button.replaceChildren();
+        const photoIndex = thumbnailIndex + 1;
+        const photo = profile.photos[photoIndex];
+        button.hidden = !photo;
+        if (!photo) return;
+        const image = document.createElement("img");
+        image.src = photo;
+        image.alt = `${profile.name}, photo ${photoIndex + 1}`;
+        button.append(image);
+        button.onclick = () => selectPhoto(photoIndex);
+      });
+
+      const photos = profile.photos.length ? profile.photos : [""];
+      profile.photos = photos;
+      selectPhoto(0);
+    }
+
+    function renderUnavailable(message) {
+      document.title = "Vybely — Profile unavailable";
+      document.getElementById("profile-name").textContent = "Profile unavailable";
+      document.getElementById("profile-intro").textContent = message;
+      document.getElementById("profile-gallery")?.remove();
+      document.querySelector(".profile-layout")?.remove();
+      document.querySelector(".profile-footer").textContent = message;
+    }
+
+    function sampleProfile(profile) {
+      return {
+        ...profile,
+        name: profile.name,
+        photos: [...profile.photos]
+      };
+    }
+
+    async function loadMemberProfile(id) {
+      const user = await window.VybelyBackend.getUser();
+      if (!user) {
+        window.location.replace("hme.html#auth-shell");
+        return;
+      }
+      const profile = await window.VybelyBackend.getProfile(id);
+      if (!profile?.is_active) {
+        renderUnavailable("This member profile isn’t available.");
+        return;
+      }
+      renderProfile({
+        name: profile.display_name,
+        age: String(profile.age),
+        pronouns: profile.pronouns || "Not specified",
+        neighborhood: profile.city,
+        distance: "Approximate city only",
+        work: profile.occupation || "Not specified",
+        languages: (profile.languages || []).join(", ") || "Not specified",
+        drink: profile.drink,
+        drinkIcon: "🥂",
+        intro: `${profile.city} · ${profile.drink}`,
+        about: profile.bio,
+        interests: profile.interests || [],
+        lookingFor: profile.looking_for || "Open to meeting good people.",
+        photos: profile.photo_urls?.length ? profile.photo_urls : [profile.photo_url]
+      });
+      document.querySelector(".profile-footer").textContent = "Member profile · Location is approximate.";
+    }
+
+    const requestedProfile = new URLSearchParams(window.location.search).get("user");
+    const staticProfile = profiles[requestedProfile];
+    if (staticProfile) {
+      renderProfile(sampleProfile(staticProfile));
+    } else if (requestedProfile) {
+      loadMemberProfile(requestedProfile).catch(error => {
+        renderUnavailable(error.message || "Couldn’t load this profile.");
+      });
+    } else {
+      renderUnavailable("Choose a profile from the discovery deck.");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#130f18">
+  <title>Vybely — Drinks, dates &amp; hangouts</title>
+  <style>
+    :root {
+      --ink: #182033;
+      --muted: #70778a;
+      --line: #dfe3ec;
+      --primary: #6941c6;
+      --primary-dark: #5732ad;
+      --page: #f7f8fc;
+      --card: #ffffff;
+      --danger: #b42318;
+      --success: #08783e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(139, 92, 246, .08), transparent 28rem),
+        var(--page);
+    }
+
+    button, input { font: inherit; }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 42%) 1fr;
+    }
+
+    .brand-panel {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 56px clamp(40px, 7vw, 96px);
+      color: #fff;
+      background:
+        linear-gradient(145deg, rgba(42, 24, 94, .94), rgba(105, 65, 198, .88)),
+        #5939a8;
+    }
+
+    .brand-panel::before,
+    .brand-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .14);
+    }
+
+    .brand-panel::before {
+      width: 520px;
+      height: 520px;
+      right: -270px;
+      top: -180px;
+    }
+
+    .brand-panel::after {
+      width: 380px;
+      height: 380px;
+      left: -220px;
+      bottom: -220px;
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 64px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 10px 28px rgba(34, 20, 76, .18);
+    }
+
+    .logo-mark svg { width: 22px; height: 22px; }
+
+    .brand-panel h1 {
+      max-width: 410px;
+      margin: 0 0 18px;
+      font-size: clamp(38px, 4.2vw, 58px);
+      line-height: 1.04;
+      letter-spacing: -2.4px;
+    }
+
+    .brand-panel p {
+      max-width: 390px;
+      margin: 0;
+      color: rgba(255, 255, 255, .76);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .auth-panel {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 48px 32px;
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: enter .28s ease-out; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 4vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+    }
+
+    .subtitle {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input-wrap { position: relative; }
+
+    input {
+      width: 100%;
+      height: 50px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 14px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    input::placeholder { color: #adb2bf; }
+    input:focus {
+      border-color: #9d83df;
+      box-shadow: 0 0 0 4px rgba(105, 65, 198, .09);
+    }
+
+    .input-wrap.has-toggle input { padding-right: 48px; }
+
+    .toggle-password {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #858b9b;
+      background: transparent;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+
+    .toggle-password:hover { background: #f3f0fa; color: var(--primary); }
+    .toggle-password svg { width: 18px; height: 18px; }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2px 0 20px;
+      font-size: 13px;
+    }
+
+    .checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .text-button {
+      border: 0;
+      padding: 4px 0;
+      color: var(--primary);
+      background: none;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .text-button:hover { color: var(--primary-dark); }
+
+    .primary-button {
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 10px 24px rgba(105, 65, 198, .22);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s, background .15s, box-shadow .15s;
+    }
+
+    .primary-button:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 12px 28px rgba(105, 65, 198, .28);
+      transform: translateY(-1px);
+    }
+
+    .primary-button:active { transform: translateY(0); }
+    .primary-button:disabled { opacity: .65; cursor: wait; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: #9a9faf;
+      font-size: 12px;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+    }
+
+    .social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .social-button {
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .social-button:hover { background: #fafafe; border-color: #cfd3df; }
+    .social-button svg { width: 18px; height: 18px; }
+
+    .switch-copy {
+      margin: 26px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 28px;
+      border: 0;
+      padding: 0;
+      color: var(--muted);
+      background: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-button:hover { color: var(--ink); }
+    .back-button svg { width: 16px; height: 16px; }
+
+    .message {
+      display: none;
+      margin: 0 0 16px;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .message.error {
+      display: block;
+      color: var(--danger);
+      background: #ffefec;
+      border: 1px solid #ffd3cc;
+    }
+
+    .message.success {
+      display: block;
+      color: var(--success);
+      background: #ecfdf3;
+      border: 1px solid #c7edda;
+    }
+
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+      .brand-panel {
+        min-height: 210px;
+        align-items: flex-end;
+        padding: 28px 32px;
+      }
+      .brand-content { max-width: 560px; }
+      .logo { margin-bottom: 32px; }
+      .brand-panel h1 {
+        max-width: 600px;
+        font-size: 38px;
+        letter-spacing: -1.5px;
+      }
+      .brand-panel p { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .brand-panel {
+        min-height: 160px;
+        padding: 22px 20px;
+      }
+      .logo { margin-bottom: 22px; }
+      .brand-panel h1 { font-size: 30px; }
+      .auth-panel { align-items: start; padding: 36px 20px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .social-row { grid-template-columns: 1fr; }
+      h2 { font-size: 34px; }
+    }
+
+    .landing-page {
+      min-height: 100vh;
+      color: #252319;
+      background: #fbf8f2;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .landing-page button, .landing-page a { font: inherit; }
+
+    .site-header {
+      position: relative;
+      z-index: 12;
+      width: min(1200px, calc(100% - 64px));
+      height: 88px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(37, 35, 25, .08);
+    }
+
+    .site-logo {
+      width: 78px;
+      height: 78px;
+      flex: 0 0 78px;
+      display: block;
+      text-decoration: none;
+    }
+
+    .site-logo-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .site-nav a {
+      color: #5b594f;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .site-nav a:hover { color: #ed6b4d; }
+
+    .site-nav .nav-tab,
+    .site-nav .nav-login {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border: 1px solid #ded9ce;
+      border-radius: 999px;
+      color: #252319;
+      background: transparent;
+    }
+
+    .site-nav .nav-tab {
+      cursor: pointer;
+    }
+
+    .site-nav .nav-tab svg { width: 16px; height: 16px; }
+
+    .match-count {
+      min-width: 20px;
+      height: 20px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #ed6b4d;
+      font-size: 11px;
+    }
+
+    .site-nav .nav-tab:hover,
+    .site-nav .nav-login:hover {
+      border-color: #ed6b4d;
+      color: #ed6b4d;
+    }
+
+    #nav-login[hidden],
+    #nav-profile[hidden],
+    #nav-signout[hidden] { display: none; }
+
+    .nav-panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(390px, calc(100vw - 32px));
+      max-height: min(560px, calc(100vh - 110px));
+      overflow: auto;
+      border: 1px solid #eee6d9;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(45, 37, 24, .17);
+    }
+
+    .nav-panel[hidden],
+    .message-list-view[hidden],
+    .conversation-view[hidden] { display: none; }
+
+    .nav-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 17px 18px;
+      border-bottom: 1px solid #f0ece4;
+    }
+
+    .nav-panel-header h2 {
+      margin: 0;
+      color: #29261e;
+      font-size: 18px;
+      letter-spacing: -.4px;
+    }
+
+    .panel-close,
+    .conversation-back {
+      border: 0;
+      padding: 6px 9px;
+      border-radius: 8px;
+      color: #777267;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .panel-close:hover,
+    .conversation-back:hover { color: #252319; background: #f7f5f0; }
+
+    .panel-empty {
+      margin: 0;
+      padding: 30px 22px;
+      color: #777267;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .message-thread,
+    .notification-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      border-bottom: 1px solid #f2eee7;
+      padding: 13px 17px;
+      color: #29261e;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .message-thread:hover,
+    .notification-item:hover { background: #fffaf3; }
+
+    .message-thread img {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .thread-copy,
+    .notification-copy { min-width: 0; flex: 1; }
+
+    .thread-copy strong,
+    .notification-copy strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .thread-copy span,
+    .notification-copy span {
+      display: block;
+      overflow: hidden;
+      color: #777267;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .notification-item { align-items: flex-start; }
+
+    .notification-dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: #ed6b4d;
+    }
+
+    .conversation-view { padding: 13px 16px 16px; }
+
+    .conversation-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0ece4;
+    }
+
+    .conversation-heading img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .conversation-heading strong { color: #29261e; font-size: 14px; }
+    .conversation-heading span { display: block; margin-top: 2px; color: #777267; font-size: 11px; }
+
+    .conversation-feed {
+      min-height: 105px;
+      max-height: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding: 14px 0;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      margin: 0;
+      border-radius: 14px;
+      padding: 9px 12px;
+      color: #514d43;
+      background: #f5f1e9;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-bubble.from-me {
+      align-self: flex-end;
+      color: #fff;
+      background: #ed6b4d;
+    }
+
+    .message-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .message-form input {
+      height: 42px;
+      border-color: #e7e1d7;
+      border-radius: 999px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .message-form button {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 15px;
+      color: #fff;
+      background: #ed6b4d;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .message-form button:hover { background: #d9583b; }
+
+    .hero {
+      width: min(1200px, calc(100% - 64px));
+      min-height: 650px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.03fr .97fr;
+      align-items: center;
+      gap: 45px;
+      padding: 62px 0 74px;
+    }
+
+    .hero-copy { max-width: 555px; }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 22px;
+      color: #a64a34;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: #ed6b4d;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 600px;
+      font-size: clamp(52px, 6vw, 78px);
+      line-height: .99;
+      letter-spacing: -5px;
+      font-weight: 850;
+    }
+
+    .hero h1 span { color: #ed6b4d; }
+
+    .hero-description {
+      max-width: 455px;
+      margin: 24px 0 29px;
+      color: #6f6b60;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .cta-button {
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #ed6b4d;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(237, 107, 77, .2);
+      transition: transform .18s, background .18s, box-shadow .18s;
+      cursor: pointer;
+    }
+
+    .cta-button:hover {
+      background: #d9583b;
+      box-shadow: 0 12px 28px rgba(237, 107, 77, .28);
+      transform: translateY(-2px);
+    }
+
+    .cta-button svg { width: 17px; height: 17px; }
+
+    .social-proof {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #777267;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .avatar-stack { display: flex; padding-left: 3px; }
+
+    .avatar-stack img {
+      width: 31px;
+      height: 31px;
+      margin-left: -4px;
+      border: 2px solid #fbf8f2;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .social-proof strong {
+      display: block;
+      color: #333126;
+      font-size: 13px;
+    }
+
+    .swipe-stage {
+      position: relative;
+      min-height: 510px;
+      display: grid;
+      place-items: center;
+    }
+
+    .swipe-glow {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: #f3e8d7;
+    }
+
+    .swipe-card {
+      position: absolute;
+      width: min(340px, 78vw);
+      height: 445px;
+      overflow: hidden;
+      border: 6px solid #fff;
+      border-radius: 24px;
+      background: #6b5340;
+      box-shadow: 0 22px 65px rgba(45, 37, 24, .2);
+      transition: transform .35s ease, opacity .3s ease;
+    }
+
+    .swipe-card.is-next {
+      transform: translate(32px, -15px) rotate(7deg) scale(.93);
+      opacity: .48;
+    }
+
+    .swipe-card.is-last {
+      transform: translate(-29px, -10px) rotate(-7deg) scale(.9);
+      opacity: .3;
+    }
+
+    .swipe-card.is-current { z-index: 3; }
+    .swipe-card.is-next { z-index: 2; }
+    .swipe-card.is-last { z-index: 1; }
+
+    .swipe-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .swipe-card::after {
+      content: "";
+      position: absolute;
+      inset: 30% 0 0;
+      background: linear-gradient(180deg, transparent, rgba(20, 18, 15, .84));
+    }
+
+    .card-label {
+      position: absolute;
+      z-index: 2;
+      top: 17px;
+      left: 17px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,.36);
+      border-radius: 999px;
+      color: white;
+      background: rgba(31, 26, 22, .35);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .card-label svg { width: 13px; height: 13px; }
+
+    .card-info {
+      position: absolute;
+      z-index: 2;
+      right: 20px;
+      bottom: 20px;
+      left: 20px;
+      color: #fff;
+    }
+
+    .card-info h3 {
+      margin: 0 0 5px;
+      font-size: 27px;
+      letter-spacing: -.8px;
+    }
+
+    .card-info p {
+      margin: 0;
+      color: rgba(255,255,255,.83);
+      font-size: 13px;
+    }
+
+    .card-age {
+      color: rgba(255,255,255,.78);
+      font-size: 19px;
+      font-weight: 500;
+    }
+
+    .drink-caption {
+      margin-top: 15px !important;
+      color: rgba(255,255,255,.72) !important;
+      font-size: 10px !important;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+    }
+
+    .drink-choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 5px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
+
+    .drink-choice span:first-child { font-size: 21px; }
+
+    .card-bio {
+      margin-top: 6px !important;
+      font-size: 12px !important;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,.24);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .match-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffe4a8;
+    }
+
+    .match-pill svg { width: 14px; height: 14px; }
+
+    .swipe-actions {
+      position: absolute;
+      z-index: 5;
+      bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .swipe-action {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 8px 25px rgba(35, 29, 19, .14);
+      cursor: pointer;
+      transition: transform .18s;
+    }
+
+    .swipe-action:hover { transform: scale(1.09); }
+    .swipe-action svg { width: 24px; height: 24px; }
+    .swipe-action.pass { color: #e56258; }
+    .swipe-action.like { width: 66px; height: 66px; color: #43a77b; }
+    .swipe-action.like svg { width: 28px; height: 28px; }
+
+    .swipe-stamp {
+      position: absolute;
+      z-index: 4;
+      top: 55px;
+      padding: 7px 12px;
+      border: 3px solid currentColor;
+      border-radius: 8px;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      opacity: 0;
+      pointer-events: none;
+      text-transform: uppercase;
+      transition: opacity .15s, transform .2s;
+    }
+
+    .swipe-stamp.like-stamp {
+      right: 25px;
+      color: #4bc28c;
+      transform: rotate(12deg) scale(.8);
+    }
+
+    .swipe-stamp.nope-stamp {
+      left: 25px;
+      color: #f07669;
+      transform: rotate(-12deg) scale(.8);
+    }
+
+    .swipe-stamp.visible { opacity: 1; transform: rotate(var(--angle)) scale(1); }
+    .like-stamp.visible { --angle: 12deg; }
+    .nope-stamp.visible { --angle: -12deg; }
+
+    .landing-footer {
+      padding: 25px 32px;
+      color: #8a867c;
+      background: #fff;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .auth-shell {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      place-items: center;
+      overflow-y: auto;
+      padding: 28px 16px;
+      background: rgba(27, 24, 21, .58);
+      backdrop-filter: blur(5px);
+    }
+
+    .auth-shell.is-open { display: grid; }
+    body.auth-open { overflow: hidden; }
+    .auth-shell .brand-panel { display: none; }
+
+    .auth-shell .auth-panel {
+      position: relative;
+      width: min(490px, 100%);
+      min-height: 0;
+      padding: 43px 38px;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 25px 90px rgba(18, 16, 13, .25);
+    }
+
+    .auth-shell .auth-card { width: 100%; }
+    .auth-shell .view.active { animation-duration: .2s; }
+    .auth-shell .eyebrow { color: #ed6b4d; }
+    .auth-shell .primary-button { background: #ed6b4d; box-shadow: none; }
+    .auth-shell .primary-button:hover { background: #d9583b; box-shadow: none; }
+    .auth-shell .text-button { color: #d9583b; }
+
+    .auth-close {
+      position: absolute;
+      top: 14px;
+      right: 15px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #777267;
+      background: #f7f5f0;
+      cursor: pointer;
+    }
+
+    .auth-close:hover { color: #252319; background: #eeeae1; }
+    .auth-close svg { width: 17px; height: 17px; }
+
+    .swipe-toast {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: 28px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      color: #fff;
+      background: #252319;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .swipe-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    .auth-notice {
+      position: fixed;
+      z-index: 60;
+      right: 20px;
+      bottom: 20px;
+      max-width: min(440px, calc(100vw - 40px));
+      border-radius: 12px;
+      padding: 13px 17px;
+      color: #fff;
+      background: #29261e;
+      box-shadow: 0 8px 26px rgba(0,0,0,.2);
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .auth-notice.is-visible { opacity: 1; transform: translateY(0); }
+    .auth-notice.error { background: #9c302a; }
+
+    .match-modal {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(24, 21, 18, .64);
+      backdrop-filter: blur(7px);
+    }
+
+    .match-modal.is-open { display: grid; }
+
+    .match-dialog {
+      position: relative;
+      width: min(420px, 100%);
+      padding: 38px 30px 28px;
+      border-radius: 24px;
+      background: #fffaf3;
+      box-shadow: 0 25px 90px rgba(18, 16, 13, .3);
+      text-align: center;
+      animation: enter .24s ease-out;
+    }
+
+    .match-close {
+      position: absolute;
+      top: 13px;
+      right: 14px;
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 50%;
+      color: #777267;
+      background: #f0ece4;
+      font-size: 21px;
+      cursor: pointer;
+    }
+
+    .match-close:hover { background: #e8e1d5; }
+
+    .match-kicker {
+      margin: 4px 0 8px;
+      color: #d9583b;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .match-dialog h2 {
+      margin: 0;
+      color: #27251e;
+      font-size: 34px;
+      letter-spacing: -1.5px;
+    }
+
+    .match-description {
+      margin: 10px auto 22px;
+      max-width: 310px;
+      color: #777267;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .match-list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+      text-align: left;
+    }
+
+    .match-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid #eee6d9;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .match-person img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .match-person strong { display: block; color: #29261e; font-size: 14px; }
+    .match-person span { display: block; margin-top: 4px; color: #777267; font-size: 12px; }
+
+    .match-dialog .cta-button {
+      width: 100%;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .match-secondary {
+      margin-top: 13px;
+      border: 0;
+      padding: 7px 12px;
+      color: #777267;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .match-secondary:hover { color: #252319; }
+
+    @media (max-width: 900px) {
+      .site-nav { gap: 12px; }
+      .site-nav .nav-tab .nav-label { display: none; }
+      .site-nav .nav-tab { position: relative; }
+      .site-nav .nav-tab .match-count { position: absolute; top: -5px; right: -4px; }
+      .hero {
+        min-height: 600px;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .hero h1 { font-size: clamp(47px, 6vw, 65px); letter-spacing: -3.5px; }
+      .swipe-stage { transform: scale(.9); }
+    }
+
+    @media (max-width: 680px) {
+      .site-header { width: calc(100% - 40px); height: 72px; }
+      .site-logo { width: 60px; height: 60px; }
+      .site-nav { gap: 5px; }
+      .site-nav a:not(.nav-login):not(.nav-tab) { display: none; }
+      .site-nav .nav-tab { position: relative; width: 34px; min-height: 34px; padding: 6px; }
+      .site-nav .nav-tab .nav-label { display: none; }
+      .site-nav .nav-tab .match-count { position: absolute; top: -5px; right: -4px; }
+      .site-nav .nav-login { min-height: 34px; padding: 7px 10px; }
+      .hero {
+        width: calc(100% - 40px);
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 54px 0 45px;
+      }
+      .hero h1 { font-size: clamp(50px, 12vw, 70px); letter-spacing: -3px; }
+      .hero-description { margin: 19px 0 24px; font-size: 15px; }
+      .hero-actions { gap: 15px; }
+      .social-proof { font-size: 11px; }
+      .swipe-stage { min-height: 465px; margin-top: 0; transform: none; }
+      .swipe-glow { width: 330px; height: 330px; }
+      .swipe-card { width: min(310px, 78vw); height: 395px; }
+      .auth-shell .auth-panel { padding: 42px 24px 30px; }
+    }
+
+    @media (max-width: 390px) {
+      .hero h1 { font-size: 47px; }
+      .hero-actions { align-items: flex-start; flex-direction: column; }
+      .swipe-stage { min-height: 430px; }
+      .swipe-card { height: 365px; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="landing-page">
+    <header class="site-header">
+      <a class="site-logo" href="#top" aria-label="Vybely home">
+        <img class="site-logo-image" src="vybely-logo.jpeg" alt="Vybely — find your people, feel the vibe">
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#discover">Discover</a>
+        <a class="nav-tab matches-link" href="inbox.html#messages" aria-label="Matches">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+          <span class="nav-label">Matches</span><span class="match-count" id="match-count">0</span>
+        </a>
+        <a class="nav-tab" href="inbox.html#messages" aria-label="Messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1 2v-5.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14.5h5"/></svg>
+          <span class="nav-label">Messages</span><span class="match-count" id="messages-count">0</span>
+        </a>
+        <a class="nav-tab" href="inbox.html#notifications" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="nav-label">Notifications</span><span class="match-count" id="notifications-count">0</span>
+        </a>
+        <a class="nav-login" id="nav-login" href="#auth-shell" data-auth-open="login">Sign in</a>
+        <a class="nav-login" id="nav-profile" href="my-profile.html" hidden>My profile</a>
+        <button class="nav-login" id="nav-signout" type="button" hidden>Sign out</button>
+        <button class="theme-toggle" type="button" data-theme-toggle>
+          <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+          <span class="theme-toggle-label" data-theme-label></span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" id="discover">
+        <div class="hero-copy">
+          <p class="hero-kicker">Your drink is your opening line.</p>
+          <h1>Meet your<br>kind of person<br>over a <span>drink.</span></h1>
+          <p class="hero-description">Explore member profiles, discover shared interests, and match when you both like each other’s vibe.</p>
+          <div class="hero-actions">
+            <a class="cta-button" href="swipe.html" target="_blank" rel="noopener">
+              Start swiping
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <div class="social-proof">
+              <div class="avatar-stack" aria-hidden="true">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=80&amp;q=80" alt="">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=80&amp;q=80" alt="">
+                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&amp;fit=crop&amp;w=80&amp;q=80" alt="">
+              </div>
+              <span><strong>People, pours &amp; plans</strong>all around you</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="swipe-stage" aria-label="Nearby people and their drinks">
+          <div class="swipe-glow" aria-hidden="true"></div>
+          <article class="swipe-card is-current" data-swipe-card data-profile-id="talia" data-likes-you="true">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Talia, a nearby Vybely member">
+            <span class="card-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              0.8 mi away · Tonight
+            </span>
+            <span class="swipe-stamp like-stamp">Like</span>
+            <span class="swipe-stamp nope-stamp">Pass</span>
+            <div class="card-info">
+              <h3>Talia <span class="card-age">27</span></h3>
+              <p class="drink-caption">IN HER GLASS</p>
+              <div class="drink-choice"><span aria-hidden="true">🍹</span><span>Passionfruit margarita</span></div>
+              <p class="card-bio">Patio weather and good conversation.</p>
+            </div>
+          </article>
+          <article class="swipe-card is-next" data-swipe-card data-profile-id="marcus" data-likes-you="false" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="">
+            <span class="card-label">1.6 mi away · Tonight</span>
+            <div class="card-info">
+              <h3>Marcus <span class="card-age">30</span></h3>
+              <p class="drink-caption">SIPPING ON</p>
+              <div class="drink-choice"><span aria-hidden="true">🍸</span><span>Espresso martini</span></div>
+              <p class="card-bio">Always up for a new neighborhood spot.</p>
+            </div>
+          </article>
+          <article class="swipe-card is-last" data-swipe-card data-profile-id="jordan" data-likes-you="true" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="">
+            <span class="card-label">2.3 mi away · Tonight</span>
+            <div class="card-info">
+              <h3>Jordan <span class="card-age">26</span></h3>
+              <p class="drink-caption">IN THEIR GLASS</p>
+              <div class="drink-choice"><span aria-hidden="true">🍊</span><span>Zero-proof citrus spritz</span></div>
+              <p class="card-bio">Here for the vibe, not the alcohol.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+    <footer class="landing-footer">Vybely · Demo profiles and sample distances · Please enjoy responsibly.</footer>
+  </div>
+
+  <div class="shell auth-shell" id="auth-shell" aria-hidden="true">
+    <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="auth-close" type="button" aria-label="Close sign in" data-auth-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="auth-card">
+        <div id="login-view" class="view active" role="tabpanel" aria-labelledby="auth-title">
+          <p class="eyebrow">Welcome back</p>
+          <h2 id="auth-title">Sign in</h2>
+          <p class="subtitle">Enter your details to continue to Vybely.</p>
+
+          <form id="login-form" novalidate>
+            <div id="login-message" class="message"></div>
+            <div class="field">
+              <label for="login-email">Email address</label>
+              <div class="input-wrap">
+                <input id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="input-wrap has-toggle">
+                <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <button class="toggle-password" type="button" aria-label="Show password" data-target="login-password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-options">
+              <label class="checkbox">
+                <input type="checkbox" name="remember">
+                Remember me
+              </label>
+              <button class="text-button" type="button" data-view="forgot">Forgot password?</button>
+            </div>
+            <button class="primary-button" type="submit">Sign in</button>
+          </form>
+
+          <div class="divider">or continue with</div>
+          <div class="social-row">
+            <button class="social-button" type="button" data-provider="Google">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.4Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6c-.9.6-2.1 1-3.4 1a5.9 5.9 0 0 1-5.5-4.1H3.1v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.5 14a6 6 0 0 1-.3-1.9c0-.7.1-1.3.3-1.9V7.5H3.1A10 10 0 0 0 2 12.1c0 1.6.4 3.1 1.1 4.5l3.4-2.6Z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.7 9.7 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.4 2.7A5.9 5.9 0 0 1 12 6.1Z"/></svg>
+              Google
+            </button>
+            <button class="social-button" type="button" data-provider="Apple">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.1 12.5c0-2.8 2.3-4.1 2.4-4.2a5.2 5.2 0 0 0-4.1-2.2c-1.7-.2-3.4 1-4.3 1-.9 0-2.3-1-3.8-1a5.6 5.6 0 0 0-4.7 2.9c-2 3.5-.5 8.6 1.4 11.4 1 1.4 2.1 2.9 3.6 2.8 1.4-.1 2-1 3.7-1 1.7 0 2.2 1 3.7 1 1.5 0 2.5-1.4 3.4-2.8a12.5 12.5 0 0 0 1.6-3.3 5 5 0 0 1-2.9-4.6ZM14.4 4.3A4.7 4.7 0 0 0 15.5.8a4.8 4.8 0 0 0-3.3 1.7 4.5 4.5 0 0 0-1.1 3.3 4 4 0 0 0 3.3-1.5Z"/></svg>
+              Apple
+            </button>
+          </div>
+          <p class="switch-copy">New to Vybely? <button class="text-button" type="button" data-view="register">Create an account</button></p>
+        </div>
+
+        <div id="register-view" class="view" role="tabpanel">
+          <p class="eyebrow">Get started</p>
+          <h2>Create account</h2>
+          <p class="subtitle">Join Vybely and start sharing what matters.</p>
+
+          <form id="register-form" novalidate>
+            <div id="register-message" class="message"></div>
+            <div class="field-row">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="firstName" type="text" placeholder="Jane" autocomplete="given-name" required>
+              </div>
+              <div class="field">
+                <label for="last-name">Last name</label>
+                <input id="last-name" name="lastName" type="text" placeholder="Doe" autocomplete="family-name" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="register-email">Email address</label>
+              <input id="register-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="register-password">Password</label>
+              <div class="input-wrap has-toggle">
+                <input id="register-password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                <button class="toggle-password" type="button" aria-label="Show password" data-target="register-password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <button class="primary-button" type="submit">Create account</button>
+          </form>
+
+          <p class="switch-copy">Already have an account? <button class="text-button" type="button" data-view="login">Sign in</button></p>
+        </div>
+
+        <div id="forgot-view" class="view" role="tabpanel">
+          <button class="back-button" type="button" data-view="login">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            Back to sign in
+          </button>
+          <p class="eyebrow">Reset password</p>
+          <h2>Forgot password?</h2>
+          <p class="subtitle">No worries. Enter your email and we'll send you reset instructions.</p>
+
+          <form id="forgot-form" novalidate>
+            <div id="forgot-message" class="message"></div>
+            <div class="field">
+              <label for="forgot-email">Email address</label>
+              <input id="forgot-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <button class="primary-button" type="submit">Send reset link</button>
+          </form>
+        </div>
+
+        <div id="recovery-view" class="view" role="tabpanel">
+          <p class="eyebrow">Reset password</p>
+          <h2>Choose a new password</h2>
+          <p class="subtitle">Use at least 8 characters for your new password.</p>
+          <form id="recovery-form" novalidate>
+            <div id="recovery-message" class="message"></div>
+            <div class="field">
+              <label for="recovery-password">New password</label>
+              <input id="recovery-password" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <div class="field">
+              <label for="recovery-password-confirm">Confirm new password</label>
+              <input id="recovery-password-confirm" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <button class="primary-button" type="submit">Update password</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="swipe-toast" role="status" aria-live="polite"></div>
+  <div class="auth-notice" id="auth-notice" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="backend.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

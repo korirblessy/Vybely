@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#130f18">
+  <title>Vybely — Your profile</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #252319;
+      background: #fbf8f2;
+      --accent: #ed6b4d;
+      --muted: #777267;
+      --line: #e9e3d8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #fbf8f2; }
+    button, input, textarea { font: inherit; }
+    .header {
+      width: min(950px, calc(100% - 40px));
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(37, 35, 25, .08);
+    }
+    .header img { width: 52px; height: 52px; border-radius: 11px; object-fit: cover; }
+    .header a, .header button { color: #555146; font-size: 13px; font-weight: 750; text-decoration: none; }
+    .header button { border: 0; background: none; cursor: pointer; }
+    .main { width: min(720px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 64px; }
+    .card { border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 5vw, 42px); background: #fff; box-shadow: 0 12px 35px rgba(45,37,24,.05); }
+    .eyebrow { margin: 0 0 10px; color: #a64a34; font-size: 11px; font-weight: 850; letter-spacing: 1.2px; text-transform: uppercase; }
+    h1 { margin: 0; color: #29261e; font-size: clamp(32px, 5vw, 43px); letter-spacing: -1.6px; }
+    .intro { margin: 12px 0 25px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; color: #48443b; font-size: 12px; font-weight: 750; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid #e5dfd4;
+      border-radius: 11px;
+      outline: none;
+      padding: 12px 13px;
+      color: #29261e;
+      background: #fff;
+      font-size: 14px;
+    }
+    input { min-height: 45px; }
+    textarea { min-height: 104px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus { border-color: #e89883; box-shadow: 0 0 0 3px rgba(237,107,77,.1); }
+    .help { margin: 6px 0 0; color: #827d72; font-size: 11px; line-height: 1.5; }
+    .form-message { margin: 0 0 15px; color: #555146; font-size: 13px; line-height: 1.5; }
+    .form-message.error { color: #b83e35; }
+    .form-message.success { color: #257451; }
+    .form-message.warning { color: #9a6416; }
+    .photo-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .photo-preview figure {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f5f1e9;
+    }
+    .photo-preview img {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      object-fit: cover;
+    }
+    .photo-preview figcaption {
+      padding: 6px 8px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 23px; }
+    .primary, .secondary {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 19px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .primary { color: #fff; background: var(--accent); }
+    .primary:hover { background: #d9583b; }
+    .secondary { border: 1px solid var(--line); color: #514d43; background: #fff; }
+    .is-hidden { display: none !important; }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; gap: 13px; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <header class="header">
+    <a href="hme.html" aria-label="Vybely home"><img src="vybely-logo.jpeg" alt="Vybely"></a>
+    <div>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+        <span class="theme-toggle-label" data-theme-label></span>
+      </button>
+      <a href="inbox.html#messages">Inbox</a>
+      <button type="button" id="sign-out">Sign out</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card">
+      <p class="eyebrow">Your Vybely profile</p>
+      <h1>Tell people your vibe.</h1>
+      <p class="intro">Complete your profile to join discovery. Only your approximate city is shown; never add an address or other private location details. You must be 18 or older.</p>
+      <p class="form-message" id="profile-message" role="status" aria-live="polite"></p>
+      <form id="profile-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="display-name">Name</label>
+            <input id="display-name" maxlength="80" autocomplete="nickname" required>
+          </div>
+          <div class="field">
+            <label for="age">Age</label>
+            <input id="age" type="number" min="18" max="120" step="1" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="city">City or neighborhood</label>
+            <input id="city" maxlength="100" placeholder="e.g. Westlands, Nairobi" autocomplete="address-level2" required>
+          </div>
+          <div class="field">
+            <label for="drink">Your drink tonight</label>
+            <input id="drink" maxlength="120" placeholder="Cocktail, coffee, or zero-proof pick" required>
+          </div>
+          <div class="field full">
+            <label for="photo-files">Profile photos</label>
+            <input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+            <p class="help">Upload up to 3 JPEG, PNG, WebP, or AVIF photos (up to 5 MB each). Choosing photos replaces your current gallery; leave empty to keep it.</p>
+            <div class="photo-preview" id="photo-preview" aria-live="polite"></div>
+          </div>
+          <div class="field full">
+            <label for="bio">About you</label>
+            <textarea id="bio" maxlength="500" required></textarea>
+          </div>
+          <div class="field full">
+            <label for="interests">Interests</label>
+            <input id="interests" maxlength="500" placeholder="Live music, brunch, board games" required>
+            <p class="help">Separate up to 12 interests with commas. Shared interests help order your discovery deck.</p>
+          </div>
+          <div class="field">
+            <label for="pronouns">Pronouns (optional)</label>
+            <input id="pronouns" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="occupation">Work (optional)</label>
+            <input id="occupation" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="languages">Languages (optional)</label>
+            <input id="languages" maxlength="200" placeholder="English, Swahili">
+          </div>
+          <div class="field">
+            <label for="looking-for">Looking for (optional)</label>
+            <input id="looking-for" maxlength="200">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" id="save-profile">Save and discover</button>
+          <a class="secondary is-hidden" id="discover-link" href="swipe.html">Go to discovery</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="backend.js"></script>
+  <script>
+    const form = document.getElementById("profile-form");
+    const message = document.getElementById("profile-message");
+    const discoverLink = document.getElementById("discover-link");
+    const saveButton = document.getElementById("save-profile");
+    const input = id => document.getElementById(id);
+    let existingPhotos = [];
+    let existingPhotoPaths = [];
+    let previewUrls = [];
+
+    function clearPreviewUrls() {
+      previewUrls.forEach(url => URL.revokeObjectURL(url));
+      previewUrls = [];
+    }
+
+    function renderPhotoPreviews(files = []) {
+      clearPreviewUrls();
+      const previews = document.getElementById("photo-preview");
+      previews.replaceChildren();
+
+      const photos = files.length
+        ? files.map(file => {
+            const url = URL.createObjectURL(file);
+            previewUrls.push(url);
+            return url;
+          })
+        : existingPhotos;
+
+      photos.forEach((url, index) => {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = `Profile photo ${index + 1}`;
+        const caption = document.createElement("figcaption");
+        caption.textContent = `Photo ${index + 1}`;
+        figure.append(image, caption);
+        previews.append(figure);
+      });
+    }
+
+    function validatePhotoFiles(files) {
+      if (files.length > 3) return "Choose no more than 3 profile photos.";
+      if (files.some(file => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type))) {
+        return "Use JPEG, PNG, WebP, or AVIF photos.";
+      }
+      if (files.some(file => !file.size || file.size > 5 * 1024 * 1024)) {
+        return "Each photo must be no larger than 5 MB.";
+      }
+      return "";
+    }
+
+    function showMessage(text, kind = "") {
+      message.textContent = text;
+      message.className = `form-message${kind ? ` ${kind}` : ""}`;
+    }
+
+    function parseList(value, limit) {
+      return [...new Set(value.split(",").map(item => item.trim()).filter(Boolean))]
+        .slice(0, limit);
+    }
+
+    async function loadProfile() {
+      const user = await window.VybelyBackend.getUser();
+      if (!user) {
+        window.location.replace("hme.html#auth-shell");
+        return;
+      }
+
+      const profile = await window.VybelyBackend.getProfile(user.id);
+      if (!profile) throw new Error("Your member profile wasn’t created. Please contact support.");
+      input("display-name").value = profile.display_name || "";
+      input("age").value = profile.age || "";
+      input("city").value = profile.city || "";
+      input("drink").value = profile.drink || "";
+      existingPhotos = profile.photo_urls?.length
+        ? [...profile.photo_urls]
+        : profile.photo_url ? [profile.photo_url] : [];
+      existingPhotoPaths = profile.photo_paths || [];
+      renderPhotoPreviews();
+      input("bio").value = profile.bio || "";
+      input("interests").value = (profile.interests || []).join(", ");
+      input("pronouns").value = profile.pronouns || "";
+      input("occupation").value = profile.occupation || "";
+      input("languages").value = (profile.languages || []).join(", ");
+      input("looking-for").value = profile.looking_for || "";
+
+      if (profile.is_active) {
+        discoverLink.classList.remove("is-hidden");
+        saveButton.textContent = "Save profile";
+        showMessage("Your profile is live in discovery.");
+      }
+    }
+
+    input("photo-files").addEventListener("change", () => {
+      const files = Array.from(input("photo-files").files || []);
+      const error = validatePhotoFiles(files);
+      if (error) {
+        input("photo-files").value = "";
+        renderPhotoPreviews();
+        showMessage(error, "error");
+        return;
+      }
+      showMessage("");
+      renderPhotoPreviews(files);
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      showMessage("");
+      const age = Number(input("age").value);
+      const files = Array.from(input("photo-files").files || []);
+      const interests = parseList(input("interests").value, 12);
+      const languages = parseList(input("languages").value, 8);
+
+      if (!Number.isInteger(age) || age < 18 || age > 120) {
+        showMessage("You must be at least 18 to use Vybely.", "error");
+        input("age").focus();
+        return;
+      }
+      const photoError = validatePhotoFiles(files);
+      if (photoError) {
+        showMessage(photoError, "error");
+        input("photo-files").focus();
+        return;
+      }
+      if (!files.length && !existingPhotos.length) {
+        showMessage("Upload at least one profile photo.", "error");
+        input("photo-files").focus();
+        return;
+      }
+      if (!interests.length) {
+        showMessage("Add at least one interest so we can suggest compatible people.", "error");
+        input("interests").focus();
+        return;
+      }
+
+      saveButton.disabled = true;
+      let uploadedPhotos = [];
+      try {
+        if (files.length) {
+          uploadedPhotos = await window.VybelyBackend.uploadProfilePhotos(files);
+        }
+        const photoUrls = uploadedPhotos.length
+          ? uploadedPhotos.map(photo => photo.url)
+          : existingPhotos;
+        const photoPaths = uploadedPhotos.length
+          ? uploadedPhotos.map(photo => photo.path)
+          : existingPhotoPaths;
+        const profile = await window.VybelyBackend.saveProfile({
+          display_name: input("display-name").value.trim(),
+          age,
+          city: input("city").value.trim(),
+          drink: input("drink").value.trim(),
+          photo_url: photoUrls[0],
+          photo_urls: photoUrls,
+          photo_paths: photoPaths,
+          bio: input("bio").value.trim(),
+          interests,
+          pronouns: input("pronouns").value.trim() || null,
+          occupation: input("occupation").value.trim() || null,
+          languages,
+          looking_for: input("looking-for").value.trim() || null,
+          is_active: true
+        });
+        const oldPaths = existingPhotoPaths.filter(path => !photoPaths.includes(path));
+        let cleanupWarning = "";
+        if (oldPaths.length) {
+          try {
+            await window.VybelyBackend.deleteProfilePhotos(oldPaths);
+          } catch (error) {
+            cleanupWarning = ` The profile was saved, but old photo files could not be deleted: ${error.message}`;
+          }
+        }
+        existingPhotos = photoUrls;
+        existingPhotoPaths = photoPaths;
+        input("photo-files").value = "";
+        renderPhotoPreviews();
+        discoverLink.classList.remove("is-hidden");
+        saveButton.textContent = "Save profile";
+        showMessage(`Your profile is live, ${profile.display_name}. You can edit it any time.${cleanupWarning}`, cleanupWarning ? "warning" : "success");
+      } catch (error) {
+        let errorMessage = error.message || "We couldn’t save your profile. Please try again.";
+        if (uploadedPhotos.length) {
+          try {
+            await window.VybelyBackend.deleteProfilePhotos(uploadedPhotos.map(photo => photo.path));
+          } catch (cleanupError) {
+            errorMessage += ` Uploaded photos could not be cleaned up: ${cleanupError.message}`;
+          }
+        }
+        showMessage(errorMessage, "error");
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    document.getElementById("sign-out").addEventListener("click", async () => {
+      const { error } = await window.VybelySupabase.auth.signOut();
+      if (error) showMessage(error.message, "error");
+      else window.location.replace("hme.html");
+    });
+
+    window.addEventListener("pagehide", clearPreviewUrls);
+    loadProfile().catch(error => showMessage(error.message || "Couldn’t load your profile.", "error"));
+  </script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#130f18">
+  <title>Vybely — Inbox</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #252319;
+      background: #fbf8f2;
+      --accent: #ed6b4d;
+      --muted: #777267;
+      --line: #e9e3d8;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: #fbf8f2; }
+    button, a, input { font: inherit; }
+
+    .inbox-header {
+      width: min(1120px, calc(100% - 48px));
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(37, 35, 25, .08);
+    }
+
+    .inbox-logo img {
+      width: 58px;
+      height: 58px;
+      display: block;
+      border-radius: 11px;
+      object-fit: cover;
+    }
+
+    .header-links { display: flex; align-items: center; gap: 20px; }
+
+    .header-links a {
+      color: #555146;
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .header-links a:hover { color: var(--accent); }
+
+    .inbox-main {
+      width: min(1000px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 46px 0 70px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #a64a34;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      color: #29261e;
+      font-size: clamp(35px, 5vw, 48px);
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .page-heading p:not(.eyebrow) {
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .demo-badge {
+      flex: 0 0 auto;
+      border: 1px solid #eee6d9;
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #777267;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .inbox-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .inbox-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: -1px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      padding: 14px 15px;
+      color: #777267;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .inbox-tab:hover { color: #29261e; }
+    .inbox-tab.is-active { border-bottom-color: var(--accent); color: #29261e; }
+
+    .tab-count {
+      min-width: 20px;
+      height: 20px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      padding: 0 5px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 10px;
+    }
+
+    .tab-panel[hidden] { display: none; }
+
+    .messages-layout {
+      min-height: 510px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 35px rgba(45, 37, 24, .05);
+    }
+
+    .thread-list-panel {
+      border-right: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .panel-heading {
+      margin: 0;
+      border-bottom: 1px solid #f0ece4;
+      padding: 18px 19px;
+      color: #29261e;
+      font-size: 16px;
+      letter-spacing: -.3px;
+    }
+
+    .thread-empty {
+      margin: 0;
+      padding: 35px 22px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .thread-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 0;
+      border-bottom: 1px solid #f2eee7;
+      padding: 13px 15px;
+      color: #29261e;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .thread-item:hover,
+    .thread-item.is-selected { background: #fff7f0; }
+
+    .thread-item img {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .thread-copy { min-width: 0; flex: 1; }
+    .thread-copy strong, .thread-copy span { display: block; }
+    .thread-copy strong { margin-bottom: 4px; font-size: 13px; }
+    .thread-copy span {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .conversation-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .conversation-empty {
+      flex: 1;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 35px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .conversation-empty span {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 15px;
+      border-radius: 18px;
+      color: var(--accent);
+      background: #fff0e9;
+      font-size: 24px;
+    }
+
+    .conversation-empty h2 { margin: 0 0 7px; color: #29261e; font-size: 18px; }
+    .conversation-empty p { max-width: 300px; margin: 0; font-size: 13px; line-height: 1.6; }
+
+    .conversation-view[hidden] { display: none; }
+    .conversation-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid #f0ece4;
+      padding: 14px 17px;
+    }
+
+    .conversation-head > img {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .conversation-person { min-width: 0; flex: 1; }
+    .conversation-person strong { display: block; color: #29261e; font-size: 14px; }
+    .conversation-person span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .conversation-person a { color: inherit; text-decoration: none; }
+    .conversation-person a:hover { color: var(--accent); }
+
+    .block-button {
+      flex: 0 0 auto;
+      border: 1px solid #ecd3ce;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #a23c32;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .block-button:hover { background: #fff1ef; }
+
+    .conversation-feed {
+      min-height: 290px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      padding: 19px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(237,107,77,.035), transparent 16rem),
+        #fffdfa;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      margin: 0;
+      border-radius: 15px;
+      padding: 10px 13px;
+      color: #514d43;
+      background: #f1eee8;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-bubble.from-me {
+      align-self: flex-end;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .message-form {
+      display: flex;
+      gap: 9px;
+      border-top: 1px solid #f0ece4;
+      padding: 14px;
+    }
+
+    .message-form input {
+      min-width: 0;
+      height: 44px;
+      flex: 1;
+      border: 1px solid #e7e1d7;
+      border-radius: 999px;
+      outline: none;
+      padding: 0 14px;
+      color: #29261e;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .message-form input:focus { border-color: #e89883; box-shadow: 0 0 0 3px rgba(237,107,77,.1); }
+
+    .message-form button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0 17px;
+      color: #fff;
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .message-form button:hover { background: #d9583b; }
+
+    .notification-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .notification-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 17px;
+      color: #29261e;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .notification-item:hover { border-color: #e9c4b8; background: #fffaf6; }
+    .notification-item.is-unread { border-color: #f0d1c8; background: #fff9f5; }
+
+    .notification-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--accent);
+      background: #fff0e9;
+      font-size: 18px;
+    }
+
+    .notification-copy { min-width: 0; flex: 1; }
+    .notification-copy strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .notification-copy span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .notification-copy time { display: block; margin-top: 7px; color: #969185; font-size: 10px; }
+
+    .empty-notifications {
+      border: 1px dashed #e2dbcf;
+      border-radius: 16px;
+      padding: 40px 24px;
+      color: var(--muted);
+      background: rgba(255,255,255,.55);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .empty-notifications strong { display: block; margin-bottom: 5px; color: #29261e; font-size: 16px; }
+    [hidden] { display: none !important; }
+
+    .confirmation-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(26, 22, 18, .56);
+      backdrop-filter: blur(4px);
+    }
+
+    .confirmation-dialog {
+      width: min(410px, 100%);
+      border: 1px solid #eee6d9;
+      border-radius: 20px;
+      padding: 27px;
+      background: #fff;
+      box-shadow: 0 20px 70px rgba(0,0,0,.2);
+    }
+
+    .confirmation-dialog h2 { margin: 0 0 9px; color: #29261e; font-size: 23px; letter-spacing: -.7px; }
+    .confirmation-dialog p { margin: 0; color: #625e54; font-size: 14px; line-height: 1.6; }
+    .confirmation-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+    .confirmation-actions button {
+      min-height: 41px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 15px;
+      color: #514d43;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .confirmation-actions .confirm-block {
+      border-color: #ac3d32;
+      color: #fff;
+      background: #ac3d32;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      right: 20px;
+      bottom: 20px;
+      left: 20px;
+      width: fit-content;
+      max-width: calc(100% - 40px);
+      margin: auto;
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: #fff;
+      background: #29261e;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 760px) {
+      .messages-layout { grid-template-columns: 260px minmax(0, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .inbox-header, .inbox-main { width: calc(100% - 32px); }
+      .inbox-header { height: 72px; }
+      .inbox-logo img { width: 50px; height: 50px; }
+      .header-links { gap: 12px; }
+      .header-links a { font-size: 12px; }
+      .inbox-main { padding-top: 32px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .messages-layout { min-height: 580px; grid-template-columns: 1fr; }
+      .thread-list-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+      .conversation-panel { min-height: 350px; }
+      .thread-item { padding: 10px 13px; }
+      .conversation-feed { min-height: 180px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <header class="inbox-header">
+    <a class="inbox-logo" href="hme.html" aria-label="Vybely home"><img src="vybely-logo.jpeg" alt="Vybely"></a>
+    <nav class="header-links" aria-label="Inbox navigation">
+      <a href="swipe.html">Discover</a>
+      <a href="hme.html">Home</a>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+        <span class="theme-toggle-label" data-theme-label></span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="inbox-main">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Your Vybely inbox</p>
+        <h1>Stay in the loop.</h1>
+        <p>Pick up a conversation or catch up on your latest activity.</p>
+      </div>
+      <span class="demo-badge">Member inbox</span>
+    </div>
+
+    <nav class="inbox-tabs" role="tablist" aria-label="Inbox">
+      <a class="inbox-tab is-active" id="messages-tab" href="#messages" role="tab" aria-controls="messages-panel" aria-selected="true" data-tab="messages">
+        Messages <span class="tab-count" id="messages-count">0</span>
+      </a>
+      <a class="inbox-tab" id="notifications-tab" href="#notifications" role="tab" aria-controls="notifications-panel" aria-selected="false" data-tab="notifications">
+        Notifications <span class="tab-count" id="notifications-count">0</span>
+      </a>
+    </nav>
+
+    <section class="tab-panel" id="messages-panel" role="tabpanel" aria-labelledby="messages-tab">
+      <div class="messages-layout">
+        <aside class="thread-list-panel">
+          <h2 class="panel-heading">Your conversations</h2>
+          <p class="thread-empty" id="thread-empty">When you match with someone, your chat will appear here.</p>
+          <div id="thread-list"></div>
+        </aside>
+
+        <section class="conversation-panel" aria-label="Selected conversation">
+          <div class="conversation-empty" id="conversation-empty">
+            <span aria-hidden="true">✉</span>
+            <h2>Your next good conversation</h2>
+            <p>Choose a match to chat. Keep it kind, and meet somewhere public when you make plans.</p>
+          </div>
+          <div class="conversation-view" id="conversation-view" hidden>
+            <header class="conversation-head">
+              <img id="conversation-image" src="" alt="">
+              <div class="conversation-person">
+                <strong id="conversation-name"></strong>
+                <span id="conversation-drink"></span>
+                <a id="conversation-profile-link" href="profile.html">View profile</a>
+              </div>
+              <button class="block-button" type="button" id="block-profile">Block</button>
+            </header>
+            <div class="conversation-feed" id="conversation-feed" aria-live="polite"></div>
+            <form class="message-form" id="message-form">
+              <input id="message-input" type="text" maxlength="500" placeholder="Write a message…" aria-label="Write a message" required>
+              <button type="submit">Send</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="notifications-panel" role="tabpanel" aria-labelledby="notifications-tab" hidden>
+      <div class="notification-list" id="notification-list"></div>
+      <div class="empty-notifications" id="notifications-empty">
+        <strong>You’re all caught up.</strong>
+        New matches and activity will appear here.
+      </div>
+    </section>
+  </main>
+
+  <section class="confirmation-backdrop" id="block-dialog" role="dialog" aria-modal="true" aria-labelledby="block-title" hidden>
+    <div class="confirmation-dialog">
+      <h2 id="block-title">Block this profile?</h2>
+      <p id="block-description"></p>
+      <div class="confirmation-actions">
+        <button type="button" id="cancel-block">Cancel</button>
+        <button type="button" class="confirm-block" id="confirm-block">Block profile</button>
+      </div>
+    </div>
+  </section>
+  <div class="toast" id="inbox-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="backend.js"></script>
+  <script>
+    const backend = window.VybelyBackend;
+    let currentUser = null;
+    let matches = [];
+    let notifications = [];
+    let messagesByMatch = new Map();
+    let activeMatchId = null;
+    let markingNotificationsRead = false;
+    let toastTimer;
+
+    function peerId(match) {
+      return match.user1_id === currentUser.id ? match.user2_id : match.user1_id;
+    }
+
+    function renderThreads() {
+      const list = document.getElementById("thread-list");
+      const empty = document.getElementById("thread-empty");
+      list.replaceChildren();
+      empty.hidden = matches.length > 0;
+      document.getElementById("messages-count").textContent = String(matches.length);
+
+      matches.forEach(match => {
+        const messages = messagesByMatch.get(match.matchId) || [];
+        const button = document.createElement("button");
+        button.className = `thread-item${activeMatchId === match.matchId ? " is-selected" : ""}`;
+        button.type = "button";
+        button.dataset.matchId = match.matchId;
+        const image = document.createElement("img");
+        image.src = match.photo_url || "";
+        image.alt = "";
+        const copy = document.createElement("span");
+        copy.className = "thread-copy";
+        const name = document.createElement("strong");
+        name.textContent = match.display_name;
+        const preview = document.createElement("span");
+        preview.textContent = messages.at(-1)?.body || match.drink;
+        copy.append(name, preview);
+        button.append(image, copy);
+        list.append(button);
+      });
+    }
+
+    function renderConversation() {
+      const match = matches.find(item => item.matchId === activeMatchId);
+      if (!match) {
+        activeMatchId = null;
+        document.getElementById("conversation-view").hidden = true;
+        document.getElementById("conversation-empty").hidden = false;
+        return;
+      }
+
+      const messages = messagesByMatch.get(match.matchId) || [];
+      document.getElementById("conversation-empty").hidden = true;
+      document.getElementById("conversation-view").hidden = false;
+      document.getElementById("conversation-image").src = match.photo_url || "";
+      document.getElementById("conversation-name").textContent = match.display_name;
+      document.getElementById("conversation-drink").textContent = `${match.drink} · ${match.city}`;
+      document.getElementById("conversation-profile-link").href = `profile.html?user=${encodeURIComponent(match.id)}`;
+
+      const feed = document.getElementById("conversation-feed");
+      feed.replaceChildren();
+      messages.forEach(message => {
+        const bubble = document.createElement("p");
+        bubble.className = `chat-bubble${message.sender_id === currentUser.id ? " from-me" : ""}`;
+        bubble.textContent = message.body;
+        feed.append(bubble);
+      });
+      feed.scrollTop = feed.scrollHeight;
+      document.getElementById("block-profile").dataset.profileId = peerId(match);
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById("notification-list");
+      const empty = document.getElementById("notifications-empty");
+      list.replaceChildren();
+      document.getElementById("notifications-count").textContent = String(
+        notifications.filter(notification => !notification.read_at).length
+      );
+      empty.hidden = notifications.length > 0;
+
+      notifications.forEach(notification => {
+        const button = document.createElement("button");
+        button.className = `notification-item${notification.read_at ? "" : " is-unread"}`;
+        button.type = "button";
+        button.dataset.matchId = notification.match_id;
+        const icon = document.createElement("span");
+        icon.className = "notification-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = notification.kind === "message" ? "✉" : "♡";
+        const copy = document.createElement("span");
+        copy.className = "notification-copy";
+        const title = document.createElement("strong");
+        title.textContent = notification.title;
+        const detail = document.createElement("span");
+        detail.textContent = notification.detail;
+        const time = document.createElement("time");
+        time.dateTime = notification.created_at;
+        time.textContent = new Date(notification.created_at).toLocaleString();
+        copy.append(title, detail, time);
+        button.append(icon, copy);
+        list.append(button);
+      });
+    }
+
+    function selectConversation(matchId) {
+      if (!matches.some(match => match.matchId === matchId)) return;
+      activeMatchId = matchId;
+      activateTab("messages", true);
+      renderThreads();
+      renderConversation();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("inbox-toast");
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    }
+
+    function activateTab(tabName, updateHash = false) {
+      const messagesActive = tabName === "messages";
+      document.getElementById("messages-panel").hidden = !messagesActive;
+      document.getElementById("notifications-panel").hidden = messagesActive;
+      document.getElementById("messages-tab").classList.toggle("is-active", messagesActive);
+      document.getElementById("notifications-tab").classList.toggle("is-active", !messagesActive);
+      document.getElementById("messages-tab").setAttribute("aria-selected", String(messagesActive));
+      document.getElementById("notifications-tab").setAttribute("aria-selected", String(!messagesActive));
+
+      if (!messagesActive) {
+        const unreadIds = notifications.filter(notification => !notification.read_at).map(notification => notification.id);
+        if (unreadIds.length && !markingNotificationsRead) {
+          markingNotificationsRead = true;
+          backend.markNotificationsRead(unreadIds)
+            .then(loadInbox)
+            .catch(error => showToast(error.message || "Couldn’t update notifications."))
+            .finally(() => { markingNotificationsRead = false; });
+        }
+      }
+
+      if (updateHash && window.location.hash !== `#${tabName}`) {
+        window.location.hash = tabName;
+      }
+    }
+
+    function openBlockDialog() {
+      const match = matches.find(item => item.matchId === activeMatchId);
+      if (!match) return;
+      document.getElementById("block-description").textContent =
+        `Blocking ${match.display_name} removes the match and its messages, hides both profiles from each other’s discovery, and removes related notifications.`;
+      document.getElementById("block-dialog").hidden = false;
+    }
+
+    async function blockCurrentProfile() {
+      const blockedId = document.getElementById("block-profile").dataset.profileId;
+      if (!blockedId) return;
+      const profile = matches.find(match => peerId(match) === blockedId);
+      try {
+        await backend.blockProfile(blockedId);
+        activeMatchId = null;
+        document.getElementById("block-dialog").hidden = true;
+        await loadInbox();
+        showToast(`${profile?.display_name || "This profile"} has been blocked.`);
+      } catch (error) {
+        showToast(error.message || "Couldn’t block this profile.");
+      }
+    }
+
+    document.getElementById("thread-list").addEventListener("click", event => {
+      const button = event.target.closest("[data-match-id]");
+      if (button) selectConversation(button.dataset.matchId);
+    });
+
+    document.getElementById("notification-list").addEventListener("click", event => {
+      const button = event.target.closest("[data-match-id]");
+      if (button) selectConversation(button.dataset.matchId);
+    });
+
+    document.querySelectorAll("[data-tab]").forEach(tab => {
+      tab.addEventListener("click", () => activateTab(tab.dataset.tab));
+    });
+
+    window.addEventListener("hashchange", () => {
+      activateTab(window.location.hash === "#notifications" ? "notifications" : "messages");
+    });
+
+    document.getElementById("message-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const input = document.getElementById("message-input");
+      const text = input.value.trim();
+      if (!text || !activeMatchId) return;
+      const submit = document.querySelector("#message-form button[type=submit]");
+      submit.disabled = true;
+      try {
+        await backend.sendMessage(activeMatchId, text);
+        input.value = "";
+        await loadInbox();
+        input.focus();
+      } catch (error) {
+        showToast(error.message || "Couldn’t send your message.");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    document.getElementById("block-profile").addEventListener("click", openBlockDialog);
+    document.getElementById("cancel-block").addEventListener("click", () => {
+      document.getElementById("block-dialog").hidden = true;
+    });
+    document.getElementById("confirm-block").addEventListener("click", blockCurrentProfile);
+    document.getElementById("block-dialog").addEventListener("click", event => {
+      if (event.target.id === "block-dialog") event.currentTarget.hidden = true;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") document.getElementById("block-dialog").hidden = true;
+    });
+
+    async function loadInbox() {
+      const [nextMatches, nextNotifications] = await Promise.all([
+        backend.getMatches(),
+        backend.getNotifications()
+      ]);
+      const user = await backend.getUser();
+      if (!user) return;
+      currentUser = user;
+      matches = nextMatches;
+      notifications = nextNotifications;
+      messagesByMatch = new Map();
+      const messages = await backend.getMessages(matches.map(match => match.matchId));
+      messages.forEach(message => {
+        const grouped = messagesByMatch.get(message.match_id) || [];
+        grouped.push(message);
+        messagesByMatch.set(message.match_id, grouped);
+      });
+      renderThreads();
+      renderNotifications();
+      renderConversation();
+    }
+
+    async function startInbox() {
+      currentUser = await backend.getUser();
+      if (!currentUser) {
+        window.location.replace("hme.html#auth-shell");
+        return;
+      }
+      await loadInbox();
+      const requestedPerson = new URLSearchParams(window.location.search).get("person");
+      const requestedMatch = matches.find(match => peerId(match) === requestedPerson);
+      if (requestedMatch) activeMatchId = requestedMatch.matchId;
+      renderConversation();
+      activateTab(window.location.hash === "#notifications" ? "notifications" : "messages");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUser) {
+        loadInbox().catch(error => showToast(error.message || "Couldn’t refresh your inbox."));
+      }
+    });
+    window.setInterval(() => {
+      if (document.visibilityState === "visible" && currentUser) {
+        loadInbox().catch(error => showToast(error.message || "Couldn’t refresh your inbox."));
+      }
+    }, 8000);
+
+    startInbox().catch(error => showToast(error.message || "Couldn’t load your inbox."));
+  </script>
+</body>
+</html>
